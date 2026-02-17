@@ -1,67 +1,87 @@
-import React from 'react';
-import { Users, Plus, LogOut, LayoutDashboard, Settings, UserCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { Users, Plus, LogOut, LayoutDashboard, UserCircle, ChevronDown, ChevronRight } from 'lucide-react';
 
-const Sidebar = ({ currentView, setCurrentView }) => {
-  const menuItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'users', label: 'User List', icon: Users },
-    { id: 'add-user', label: 'New User', icon: Plus },
-  ];
+const Sidebar = ({ currentView, setCurrentView, userName, onLogout }) => {
+  const [usersOpen, setUsersOpen] = useState(true);
 
   return (
-    <div className='w-72 bg-dark text-slate-300 flex flex-col h-full border-r border-slate-800 transition-all-300'>
-      {/* Brand / Logo Section */}
-      <div className='p-8'>
-        <div className='flex items-center gap-3'>
-          <div className='w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20 rotate-3'>
-            <Settings className='w-6 h-6 text-white' />
+    <div className='w-72 bg-white text-homefix-text flex flex-col h-full border-r border-homefix-accent/10 transition-all-500 shadow-xl shadow-homefix-accent/5 shrink-0 z-10'>
+      {/* User / Profile Section - Shining & Bright */}
+      <div className='p-8 border-b border-homefix-secondary bg-gradient-to-br from-white via-white to-homefix-accent/5'>
+        <div className='flex items-center gap-4 group cursor-pointer'>
+          <div className='w-14 h-14 rounded-2xl bg-gradient-to-tr from-homefix-primary to-homefix-accent flex items-center justify-center border-2 border-white shadow-shining group-hover:scale-105 transition-transform duration-500'>
+            <UserCircle className='w-8 h-8 text-white' />
           </div>
-          <span className='text-xl font-bold bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent'>
-            AdminPro
-          </span>
+          <div className='flex-1 min-w-0'>
+            <p className='text-sm font-black text-homefix-primary truncate text-left uppercase tracking-tight'>{userName || 'Administrator'}</p>
+            <div className='flex items-center gap-1.5 mt-0.5'>
+              <div className='w-1.5 h-1.5 rounded-full bg-homefix-success animate-pulse'></div>
+              <p className='text-[10px] text-homefix-accent font-black truncate text-left uppercase tracking-widest'>Super Admin</p>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Navigation Section */}
-      <nav className='flex-1 px-4 space-y-1.5'>
-        <p className='px-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-4'>
-          Main Menu
-        </p>
-        {menuItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = currentView === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => setCurrentView(item.id)}
-              className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all-300 group ${
-                isActive
-                  ? 'bg-primary text-white shadow-lg shadow-primary/20'
-                  : 'hover:bg-slate-800 hover:text-white'
-              }`}
-            >
-              <Icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-slate-500 group-hover:text-primary'}`} />
-              <span className='font-medium'>{item.label}</span>
-            </button>
-          );
-        })}
+      <nav className='flex-1 px-5 py-8 space-y-3 overflow-y-auto custom-scrollbar active:none'>
+        {/* Dashboard Link */}
+        <button
+          onClick={() => setCurrentView('dashboard')}
+          className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-500 group border-2 ${currentView === 'dashboard'
+            ? 'bg-gradient-to-r from-homefix-primary to-homefix-accent border-transparent text-white shadow-shining'
+            : 'bg-transparent border-transparent hover:border-homefix-primary/20 hover:bg-homefix-bg hover:text-homefix-primary'
+            }`}
+        >
+          <LayoutDashboard className={`w-5 h-5 transition-transform group-hover:rotate-12 ${currentView === 'dashboard' ? 'text-white' : 'text-homefix-accent group-hover:text-homefix-primary'}`} />
+          <span className='font-bold tracking-tight'>Dashboard</span>
+        </button>
+
+        {/* Users Group */}
+        <div className='space-y-2'>
+          <button
+            onClick={() => setUsersOpen(!usersOpen)}
+            className={`w-full flex items-center justify-between px-5 py-4 rounded-2xl transition-all duration-500 border-2 border-transparent hover:border-homefix-primary/20 hover:bg-homefix-bg group`}
+          >
+            <div className='flex items-center gap-4'>
+              <Users className='w-5 h-5 text-homefix-accent group-hover:text-homefix-primary transition-colors' />
+              <span className='font-bold tracking-tight'>User Control</span>
+            </div>
+            {usersOpen ? <ChevronDown className='w-4 h-4 text-homefix-accent' /> : <ChevronRight className='w-4 h-4 text-homefix-accent' />}
+          </button>
+
+          {usersOpen && (
+            <div className='ml-10 space-y-2 animate-in fade-in slide-in-from-top-4 duration-500'>
+              <button
+                onClick={() => setCurrentView('users')}
+                className={`w-full flex items-center gap-4 px-4 py-2.5 text-sm rounded-xl transition-all duration-500 border-l-4 ${currentView === 'users'
+                  ? 'border-homefix-primary text-white bg-gradient-to-r from-homefix-primary to-homefix-accent shadow-md font-black italic'
+                  : 'border-transparent text-homefix-text/40 hover:text-homefix-primary hover:border-homefix-primary/20 hover:bg-homefix-bg'
+                  }`}
+              >
+                <span>View All Users</span>
+              </button>
+              <button
+                onClick={() => setCurrentView('add-user')}
+                className={`w-full flex items-center gap-4 px-4 py-2.5 text-sm rounded-xl transition-all duration-500 border-l-4 ${currentView === 'add-user'
+                  ? 'border-homefix-primary text-white bg-gradient-to-r from-homefix-primary to-homefix-accent shadow-md font-black italic'
+                  : 'border-transparent text-homefix-text/40 hover:text-homefix-primary hover:border-homefix-primary/20 hover:bg-homefix-bg'
+                  }`}
+              >
+                <span>Registration</span>
+              </button>
+            </div>
+          )}
+        </div>
       </nav>
 
-      {/* User / Profile Section */}
-      <div className='p-4 border-t border-slate-800'>
-        <div className='flex items-center gap-3 p-3 bg-slate-900/50 rounded-2xl mb-4'>
-          <div className='w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700'>
-            <UserCircle className='w-6 h-6 text-slate-400' />
-          </div>
-          <div className='flex-1 min-w-0'>
-            <p className='text-sm font-semibold text-white truncate text-left'>Administrator</p>
-            <p className='text-xs text-slate-500 truncate text-left'>admin@petra.com</p>
-          </div>
-        </div>
-
-        <button className='w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-rose-500/10 hover:text-rose-500 transition-all-300 group'>
-          <LogOut className='w-5 h-5 group-hover:-translate-x-0.5 transition-transform' />
-          <span className='font-medium'>Sign Out</span>
+      {/* Logout - Smooth & Clear */}
+      <div className='p-6 border-t border-homefix-secondary bg-homefix-bg/30 mt-auto'>
+        <button
+          onClick={onLogout}
+          className='w-full flex items-center justify-center gap-3 px-5 py-4 rounded-2xl text-homefix-text/40 hover:bg-homefix-alert/10 hover:text-homefix-alert border-2 border-transparent hover:border-homefix-alert/20 transition-all duration-500 group'
+        >
+          <LogOut className='w-5 h-5 group-hover:-translate-x-1 transition-transform' />
+          <span className='font-black tracking-widest text-[11px] uppercase'>Secure Sign Out</span>
         </button>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Search, Bell, Menu } from 'lucide-react';
+import { Plus, Menu, Settings } from 'lucide-react';
 
 const Header = ({ currentView, setCurrentView }) => {
   const getTitle = () => {
@@ -16,45 +16,37 @@ const Header = ({ currentView, setCurrentView }) => {
   };
 
   return (
-    <header className='h-20 bg-white/80 backdrop-blur-md border-b border-slate-200 px-8 flex items-center justify-between sticky top-0 z-10 transition-all-300'>
+    <header className='h-20 bg-homefix-bg border-b border-homefix-secondary px-8 flex items-center justify-between sticky top-0 z-10 transition-all-300 shadow-sm'>
       <div className='flex items-center gap-8'>
-        <button className='p-2 hover:bg-slate-100 rounded-lg lg:hidden'>
-          <Menu className='w-6 h-6 text-slate-600' />
+        <button className='p-2 hover:bg-homefix-secondary rounded-lg lg:hidden text-homefix-text'>
+          <Menu className='w-6 h-6' />
         </button>
 
+        {/* Project Logo & Name */}
+        <div className='flex items-center gap-3 pr-8 mr-0 border-r border-homefix-secondary hidden md:flex'>
+          <div className='w-10 h-10 rounded-xl bg-homefix-primary flex items-center justify-center shadow-lg shadow-homefix-primary/20'>
+            <Settings className='w-6 h-6 text-white' />
+          </div>
+          <span className='text-xl font-black text-homefix-primary tracking-tight'>
+            HomeFix <span className='text-homefix-accent'>Project</span>
+          </span>
+        </div>
+
         <div>
-          <h1 className='text-xl font-bold text-slate-900'>{getTitle()}</h1>
-          <p className='text-xs text-slate-500 font-medium'>Petra Admin Dashboard</p>
+          <h1 className='text-lg font-bold text-homefix-text'>{getTitle()}</h1>
         </div>
       </div>
 
-      <div className='flex items-center gap-6'>
-        {/* Search Bar - Desktop */}
-        <div className='hidden md:flex items-center gap-3 bg-slate-100 px-4 py-2.5 rounded-xl border border-transparent focus-within:border-primary/20 focus-within:bg-white transition-all-300 w-64 group'>
-          <Search className='w-4 h-4 text-slate-400 group-focus-within:text-primary' />
-          <input
-            type="text"
-            placeholder="Search anything..."
-            className="bg-transparent border-none outline-none text-sm text-slate-600 placeholder:text-slate-400 w-full"
-          />
-        </div>
-
-        <div className='flex items-center gap-3 border-l border-slate-200 pl-6'>
-          <button className='relative p-2.5 text-slate-500 hover:text-primary hover:bg-primary/5 rounded-xl transition-all-300 group'>
-            <Bell className='w-5 h-5' />
-            <span className='absolute top-2 right-2.5 w-2 h-2 bg-rose-500 border-2 border-white rounded-full'></span>
+      <div className='flex items-center gap-4'>
+        {currentView === 'users' && (
+          <button
+            onClick={() => setCurrentView('add-user')}
+            className='flex items-center gap-2 px-5 py-2.5 bg-homefix-primary text-white rounded-xl font-bold shadow-lg shadow-homefix-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all-300'
+          >
+            <Plus className='w-4 h-4' />
+            <span className='text-sm'>Add User</span>
           </button>
-
-          {currentView === 'users' && (
-            <button
-              onClick={() => setCurrentView('add-user')}
-              className='flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl font-semibold shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all-300'
-            >
-              <Plus className='w-4 h-4' />
-              <span className='hidden sm:inline text-sm'>Add User</span>
-            </button>
-          )}
-        </div>
+        )}
       </div>
     </header>
   );
