@@ -58,7 +58,7 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout }) => {
                   : 'border-transparent text-homefix-text/40 hover:text-homefix-primary hover:border-homefix-primary/20 hover:bg-homefix-bg'
                   }`}
               >
-                <span>View All Users</span>
+                <span>List Users</span>
               </button>
               <button
                 onClick={() => setCurrentView('add-user')}
@@ -67,7 +67,7 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout }) => {
                   : 'border-transparent text-homefix-text/40 hover:text-homefix-primary hover:border-homefix-primary/20 hover:bg-homefix-bg'
                   }`}
               >
-                <span>Registration</span>
+                <span>Add User</span>
               </button>
             </div>
           )}

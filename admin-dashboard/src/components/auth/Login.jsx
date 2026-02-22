@@ -7,7 +7,7 @@ const Login = ({ onLogin }) => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
-    const API_URL = 'https://ranked-resort-required-provincial.trycloudflare.com/auth/login';
+    const API_URL = 'https://nonexponential-repulsively-kip.ngrok-free.dev/auth/login';
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -31,7 +31,10 @@ const Login = ({ onLogin }) => {
         try {
             const response = await fetch(API_URL, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'ngrok-skip-browser-warning': 'true'
+                },
                 body: JSON.stringify({ email, password }),
                 credentials: 'include'
             });

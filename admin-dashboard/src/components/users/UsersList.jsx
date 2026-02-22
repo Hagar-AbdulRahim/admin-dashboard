@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Mail, Shield, Edit2, Trash2, Phone, Eye, X, MapPin, User, Info, Search } from 'lucide-react';
 
@@ -13,11 +14,14 @@ const UsersList = ({ users, onDeleteUser, onEditUser, setCurrentView }) => {
     }
   };
 
-  const filteredUsers = users.filter(user =>
-    user.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.contactNumber?.includes(searchTerm) ||
-    user.email?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredUsers = users.filter(user => {
+    const fullName = `${user.firstName || ''} ${user.lastName || ''}`.toLowerCase();
+    return (
+      fullName.includes(searchTerm.toLowerCase()) ||
+      user.contactNumber?.includes(searchTerm) ||
+      user.email?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  });
 
   return (
     <div className='space-y-6'>
@@ -50,6 +54,9 @@ const UsersList = ({ users, onDeleteUser, onEditUser, setCurrentView }) => {
                   Contact Number
                 </th>
                 <th className='px-8 py-5 text-left text-[12px] font-bold text-homefix-text/40 uppercase tracking-widest'>
+                  Role
+                </th>
+                <th className='px-8 py-5 text-left text-[12px] font-bold text-homefix-text/40 uppercase tracking-widest'>
                   Status
                 </th>
                 <th className='px-8 py-5 text-right text-[12px] font-bold text-homefix-text/40 uppercase tracking-widest'>
@@ -66,16 +73,21 @@ const UsersList = ({ users, onDeleteUser, onEditUser, setCurrentView }) => {
                   <td className='px-8 py-5'>
                     <div className='flex items-center gap-4'>
                       <div className='w-10 h-10 rounded-full bg-homefix-primary/10 flex items-center justify-center text-homefix-primary font-bold text-sm'>
-                        {user.name?.charAt(0)}
+                        {user.firstName?.charAt(0)}
                       </div>
                       <div>
-                        <p className='text-sm font-bold text-homefix-text'>{user.name}</p>
+                        <p className='text-sm font-bold text-homefix-text'>{user.firstName} {user.lastName}</p>
                         <p className='text-[10px] text-homefix-text/40 font-medium'>{user.email}</p>
                       </div>
                     </div>
                   </td>
                   <td className='px-8 py-5'>
                     <p className='text-sm font-medium text-homefix-text/70'>{user.contactNumber || 'N/A'}</p>
+                  </td>
+                  <td className='px-8 py-5'>
+                    <span className='inline-flex items-center px-2 py-0.5 rounded-md bg-homefix-accent/10 text-homefix-accent text-[10px] font-bold uppercase tracking-wider'>
+                      {user.role}
+                    </span>
                   </td>
                   <td className='px-8 py-5'>
                     <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide uppercase ${user.status ? 'bg-homefix-success/10 text-homefix-success border border-homefix-success/20' : 'bg-homefix-alert/10 text-homefix-alert border border-homefix-alert/20'}`}>
@@ -99,7 +111,7 @@ const UsersList = ({ users, onDeleteUser, onEditUser, setCurrentView }) => {
                         <Edit2 className='w-4 h-4' />
                       </button>
                       <button
-                        onClick={() => handleDelete(user.id, user.name)}
+                        onClick={() => handleDelete(user.id, `${user.firstName} ${user.lastName}`)}
                         className='p-2 text-homefix-text/30 hover:text-homefix-alert hover:bg-homefix-alert/5 rounded-lg transition-all-300'
                         title="Delete"
                       >
@@ -141,13 +153,13 @@ const UsersList = ({ users, onDeleteUser, onEditUser, setCurrentView }) => {
             <div className='p-8 space-y-6 overflow-y-auto custom-scrollbar flex-1'>
               <div className='flex items-center gap-6 p-4 bg-homefix-secondary/30 rounded-2xl border border-homefix-secondary'>
                 <div className='w-20 h-20 rounded-2xl bg-homefix-primary text-white flex items-center justify-center text-3xl font-black shadow-lg shadow-homefix-primary/20'>
-                  {selectedUser.name.charAt(0)}
+                  {selectedUser.firstName.charAt(0)}
                 </div>
                 <div className='space-y-1'>
-                  <h4 className='text-xl font-bold text-homefix-text'>{selectedUser.name}</h4>
+                  <h4 className='text-xl font-bold text-homefix-text'>{selectedUser.firstName} {selectedUser.lastName}</h4>
                   <div className='flex items-center gap-2 text-homefix-accent font-bold text-xs'>
                     <Shield className='w-3 h-3' />
-                    <span>@{selectedUser.username || 'n/a'}</span>
+                    <span>{selectedUser.role}</span>
                   </div>
                   <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${selectedUser.status ? 'bg-homefix-success/10 text-homefix-success' : 'bg-homefix-alert/10 text-homefix-alert'}`}>
                     {selectedUser.status ? 'Active Account' : 'Inactive'}
@@ -176,15 +188,6 @@ const UsersList = ({ users, onDeleteUser, onEditUser, setCurrentView }) => {
                     <span className='text-[10px] font-bold uppercase tracking-widest'>Address</span>
                   </div>
                   <p className='text-sm font-bold text-homefix-text'>{selectedUser.address || 'No Address Provided'}</p>
-                </div>
-                <div className='col-span-2 p-4 bg-homefix-secondary/10 rounded-2xl space-y-1.5'>
-                  <div className='flex items-center gap-2 text-homefix-text/30'>
-                    <Info className='w-3.5 h-3.5' />
-                    <span className='text-[10px] font-bold uppercase tracking-widest'>Bio / Description</span>
-                  </div>
-                  <p className='text-sm font-medium text-homefix-text/60 italic leading-relaxed'>
-                    "{selectedUser.description || 'No additional information available for this user.'}"
-                  </p>
                 </div>
               </div>
             </div>

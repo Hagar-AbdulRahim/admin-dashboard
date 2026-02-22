@@ -1,19 +1,73 @@
 import React, { useState, useEffect } from 'react';
-import Sidebar from './components/Sidebar';
-import Header from './components/Header';
-import Dashboard from './components/Dashboard';
-import UsersList from './components/UsersList';
-import AddUser from './components/AddUser';
-import Login from './components/Login';
+import Sidebar from './components/layout/Sidebar';
+import Header from './components/layout/Header';
+import Dashboard from './components/dashboard/Dashboard';
+import UsersList from './components/users/UsersList';
+import AddUser from './components/users/AddUser';
+import Login from './components/auth/Login';
 
-const BASE_URL = 'https://ranked-resort-required-provincial.trycloudflare.com';
+const BASE_URL = 'https://nonexponential-repulsively-kip.ngrok-free.dev';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [currentView, setCurrentView] = useState('dashboard');
   const [editingUser, setEditingUser] = useState(null);
-  const [users, setUsers] = useState([]);
+
+  // Defined static users with new structure
+  const [users, setUsers] = useState([
+    {
+      id: 1,
+      firstName: 'Kerolos',
+      lastName: 'Admin',
+      email: 'kerolos@homefix.com',
+      contactNumber: '+20 123 456 7890',
+      status: true,
+      address: 'Cairo, Egypt',
+      role: 'admin'
+    },
+    {
+      id: 2,
+      firstName: 'Youssef',
+      lastName: 'Manager',
+      email: 'youssef@homefix.com',
+      contactNumber: '+20 111 222 3333',
+      status: true,
+      address: 'Alexandria, Egypt',
+      role: 'admin'
+    },
+    {
+      id: 3,
+      firstName: 'Mazen',
+      lastName: 'Tech',
+      email: 'mazen@homefix.com',
+      contactNumber: '+20 155 666 7777',
+      status: true,
+      address: 'Giza, Egypt',
+      role: 'admin'
+    },
+    {
+      id: 4,
+      firstName: 'Nourhan',
+      lastName: 'Design',
+      email: 'nourhan@homefix.com',
+      contactNumber: '+20 100 888 9999',
+      status: true,
+      address: 'Cairo, Egypt',
+      role: 'admin'
+    },
+    {
+      id: 5,
+      firstName: 'Hagar',
+      lastName: 'Dev',
+      email: 'hagar@homefix.com',
+      contactNumber: '+20 122 444 5555',
+      status: true,
+      address: 'Mansoura, Egypt',
+      role: 'admin'
+    }
+  ]);
+
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -24,32 +78,6 @@ function App() {
     }
   }, []);
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      fetchUsers();
-    }
-  }, [isAuthenticated]);
-
-  const fetchUsers = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch(`${BASE_URL}/users`, {
-        credentials: 'include'
-      });
-      if (response.ok) {
-        const data = await response.json();
-        setUsers(data);
-      } else if (response.status === 401) {
-        // If unauthorized, clear session
-        handleLogout();
-      }
-    } catch (error) {
-      console.error('Failed to fetch users:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleLogin = (name) => {
     setCurrentUser(name);
     setIsAuthenticated(true);
@@ -58,7 +86,10 @@ function App() {
 
   const handleLogout = async () => {
     try {
-      await fetch(`${BASE_URL}/auth/logout`, { credentials: 'include' });
+      await fetch(`${BASE_URL}/auth/logout`, {
+        credentials: 'include',
+        headers: { 'ngrok-skip-browser-warning': 'true' }
+      });
     } catch (error) {
       console.error('Logout error:', error);
     }
@@ -67,57 +98,20 @@ function App() {
     localStorage.removeItem('currentUser');
   };
 
-  const handleAddUser = async (newUser) => {
-    try {
-      // For now, using the users endpoint for creation if we had one, 
-      // or we can just update local state if backend creation is handled elsewhere.
-      // But let's try to call a creation endpoint.
-      const response = await fetch(`${BASE_URL}/auth/signup`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          firstname: newUser.name.split(' ')[0],
-          lastname: newUser.name.split(' ').slice(1).join(' '),
-          email: newUser.email,
-          password: newUser.password,
-          account_type: 'customer', // Default for now
-          cityOrCities: ['cairo'], // Placeholder as backend requires it
-          address: newUser.address
-        }),
-        credentials: 'include'
-      });
-
-      if (response.ok) {
-        fetchUsers();
-        setCurrentView('users');
-      } else {
-        const err = await response.json();
-        alert(err.msg || 'Failed to create user');
-      }
-    } catch (error) {
-      console.error('Add user error:', error);
-    }
+  const handleAddUser = (newUser) => {
+    const userToAdd = {
+      ...newUser,
+      id: users.length + 1,
+      status: newUser.status !== undefined ? newUser.status : true,
+    };
+    setUsers([...users, userToAdd]);
+    setCurrentView('users');
   };
 
-  const handleEditUser = async (updatedUser) => {
-    try {
-      const response = await fetch(`${BASE_URL}/users/${updatedUser.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updatedUser),
-        credentials: 'include'
-      });
-
-      if (response.ok) {
-        fetchUsers();
-        setEditingUser(null);
-        setCurrentView('users');
-      } else {
-        alert('Failed to update user');
-      }
-    } catch (error) {
-      console.error('Edit user error:', error);
-    }
+  const handleEditUser = (updatedUser) => {
+    setUsers(users.map(u => u.id === updatedUser.id ? { ...u, ...updatedUser } : u));
+    setEditingUser(null);
+    setCurrentView('users');
   };
 
   const handleStartEdit = (user) => {
@@ -125,21 +119,8 @@ function App() {
     setCurrentView('add-user');
   };
 
-  const handleDeleteUser = async (id) => {
-    try {
-      const response = await fetch(`${BASE_URL}/users/${id}`, {
-        method: 'DELETE',
-        credentials: 'include'
-      });
-
-      if (response.ok) {
-        setUsers(users.filter((user) => user.id !== id));
-      } else {
-        alert('Failed to delete user');
-      }
-    } catch (error) {
-      console.error('Delete user error:', error);
-    }
+  const handleDeleteUser = (id) => {
+    setUsers(users.filter((user) => user.id !== id));
   };
 
   if (!isAuthenticated) {

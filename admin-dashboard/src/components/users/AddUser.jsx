@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { UserPlus, ArrowLeft, Mail, Lock, Phone, MapPin, FileText, UserCheck } from 'lucide-react';
+import { UserPlus, ArrowLeft, Mail, Lock, Phone, MapPin, FileText, UserCheck, Shield, ChevronDown } from 'lucide-react';
 
 const InputGroup = ({ label, icon: Icon, type = 'text', name, placeholder, required, value, onChange, bgColor }) => (
   <div className='space-y-2 group/field'>
@@ -25,14 +25,14 @@ const InputGroup = ({ label, icon: Icon, type = 'text', name, placeholder, requi
 
 const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
   const [formData, setFormData] = useState({
-    name: '',
-    username: '',
+    firstName: '',
+    lastName: '',
     email: '',
     password: '',
     confirmPassword: '',
     contactNumber: '',
     address: '',
-    description: '',
+    role: 'customer',
     status: true,
   });
 
@@ -40,7 +40,7 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
     if (initialData) {
       setFormData({
         ...initialData,
-        password: '', // Don't show password for editing
+        password: '',
         confirmPassword: '',
       });
     }
@@ -55,7 +55,7 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
   };
 
   const validateForm = () => {
-    if (!formData.name || !formData.email || (!initialData && !formData.password)) {
+    if (!formData.firstName || !formData.lastName || !formData.email || (!initialData && !formData.password)) {
       alert('Please fill in all required fields');
       return false;
     }
@@ -115,23 +115,22 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
         <form onSubmit={handleSubmit} className='p-8 space-y-8'>
           <div className='grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6'>
             <InputGroup
-              label='Full Name'
+              label='First Name'
               icon={UserPlus}
-              name='name'
-              value={formData.name}
+              name='firstName'
+              value={formData.firstName}
               onChange={handleInputChange}
-              placeholder=''
+              placeholder='Enter first name'
               required
             />
             <InputGroup
-              label='Username'
+              label='Last Name'
               icon={UserPlus}
-              name='username'
-              value={formData.username}
+              name='lastName'
+              value={formData.lastName}
               onChange={handleInputChange}
-              placeholder=''
+              placeholder='Enter last name'
               required
-              bgColor='bg-homefix-accent/5'
             />
             <InputGroup
               label='Email Address'
@@ -140,7 +139,7 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
               name='email'
               value={formData.email}
               onChange={handleInputChange}
-              placeholder=''
+              placeholder='example@gmail.com'
               required
             />
             <InputGroup
@@ -150,8 +149,9 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
               name='contactNumber'
               value={formData.contactNumber}
               onChange={handleInputChange}
-              placeholder=''
+              placeholder='+20 123 456 7890'
             />
+
             <InputGroup
               label='Password'
               icon={Lock}
@@ -159,8 +159,8 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
               name='password'
               value={formData.password}
               onChange={handleInputChange}
-              placeholder=''
-              required
+              placeholder='Min. 6 characters'
+              required={!isEdit}
               bgColor='bg-homefix-accent/5'
             />
             <InputGroup
@@ -170,46 +170,49 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
               name='confirmPassword'
               value={formData.confirmPassword}
               onChange={handleInputChange}
-              placeholder=''
-              required
+              placeholder='Confirm your password'
+              required={!isEdit}
             />
-          </div>
 
-          <div className='space-y-2 group/field'>
-            <label className='text-xs font-extra-bold text-homefix-accent uppercase tracking-widest px-1'>
-              Resident Address
-            </label>
-            <div className='relative'>
-              <div className='absolute top-3.5 left-4 text-homefix-accent/40 group-focus-within/field:text-homefix-primary transition-colors'>
-                <MapPin className='w-4 h-4' />
+            <div className='space-y-2 group/field'>
+              <label className='text-xs font-extra-bold text-homefix-accent uppercase tracking-widest px-1'>
+                Role / Account Type
+              </label>
+              <div className='relative'>
+                <div className='absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-homefix-accent/40 group-focus-within/field:text-homefix-primary transition-colors'>
+                  <Shield className='w-4 h-4' />
+                </div>
+                <select
+                  name='role'
+                  value={formData.role}
+                  onChange={handleInputChange}
+                  className="w-full bg-gray-50 px-5 py-4 pl-11 outline-none rounded-2xl border border-gray-200 hover:border-homefix-primary/40 focus:border-homefix-accent focus:ring-1 focus:ring-homefix-accent text-homefix-text font-medium appearance-none transition-all"
+                >
+                  <option value="customer">Customer</option>
+                  <option value="provider">Provider</option>
+                  <option value="admin">Administrator</option>
+                </select>
+                <ChevronDown className='absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-homefix-accent pointer-events-none' />
               </div>
-              <input
-                type='text'
-                name='address'
-                value={formData.address}
-                onChange={handleInputChange}
-                placeholder='Detailed address...'
-                className="w-full bg-gray-50 px-5 py-4 pl-11 outline-none rounded-2xl border border-gray-200 hover:border-homefix-primary/40 focus:border-homefix-accent focus:ring-1 focus:ring-homefix-accent text-homefix-text font-medium transition-all text-left"
-              />
             </div>
-          </div>
 
-          <div className='space-y-2 group/field'>
-            <label className='text-xs font-extra-bold text-homefix-accent uppercase tracking-widest px-1'>
-              Account Description
-            </label>
-            <div className='relative'>
-              <div className='absolute top-3.5 left-4 text-homefix-accent/40 group-focus-within/field:text-homefix-primary transition-colors'>
-                <FileText className='w-4 h-4' />
+            <div className='space-y-2 group/field md:col-span-2'>
+              <label className='text-xs font-extra-bold text-homefix-accent uppercase tracking-widest px-1'>
+                Resident Address
+              </label>
+              <div className='relative'>
+                <div className='absolute top-3.5 left-4 text-homefix-accent/40 group-focus-within/field:text-homefix-primary transition-colors'>
+                  <MapPin className='w-4 h-4' />
+                </div>
+                <input
+                  type='text'
+                  name='address'
+                  value={formData.address}
+                  onChange={handleInputChange}
+                  placeholder='Detailed address information'
+                  className="w-full bg-gray-50 px-5 py-4 pl-11 outline-none rounded-2xl border border-gray-200 hover:border-homefix-primary/40 focus:border-homefix-accent focus:ring-1 focus:ring-homefix-accent text-homefix-text font-medium transition-all text-left"
+                />
               </div>
-              <textarea
-                name='description'
-                value={formData.description}
-                onChange={handleInputChange}
-                placeholder='Additional notes here...'
-                rows='3'
-                className="w-full bg-gray-50 px-5 py-4 pl-11 outline-none rounded-2xl border border-gray-200 hover:border-homefix-primary/40 focus:border-homefix-accent focus:ring-1 focus:ring-homefix-accent text-homefix-text font-medium transition-all text-left resize-none"
-              ></textarea>
             </div>
           </div>
 
