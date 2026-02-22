@@ -5,6 +5,10 @@ import Dashboard from './components/dashboard/Dashboard';
 import UsersList from './components/users/UsersList';
 import AddUser from './components/users/AddUser';
 import Login from './components/auth/Login';
+import CategoriesList from './components/categories/CategoriesList';
+import AddCategory from './components/categories/AddCategory';
+import SubcategoriesList from './components/categories/SubcategoriesList';
+import AddSubcategory from './components/categories/AddSubcategory';
 
 const BASE_URL = 'https://nonexponential-repulsively-kip.ngrok-free.dev';
 
@@ -13,62 +17,27 @@ function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [currentView, setCurrentView] = useState('dashboard');
   const [editingUser, setEditingUser] = useState(null);
+  const [editingCategory, setEditingCategory] = useState(null);
+  const [editingSubcategory, setEditingSubcategory] = useState(null);
 
-  // Defined static users with new structure
+  // Users State
   const [users, setUsers] = useState([
-    {
-      id: 1,
-      firstName: 'Kerolos',
-      lastName: 'Admin',
-      email: 'kerolos@homefix.com',
-      contactNumber: '+20 123 456 7890',
-      status: true,
-      address: 'Cairo, Egypt',
-      role: 'admin'
-    },
-    {
-      id: 2,
-      firstName: 'Youssef',
-      lastName: 'Manager',
-      email: 'youssef@homefix.com',
-      contactNumber: '+20 111 222 3333',
-      status: true,
-      address: 'Alexandria, Egypt',
-      role: 'admin'
-    },
-    {
-      id: 3,
-      firstName: 'Mazen',
-      lastName: 'Tech',
-      email: 'mazen@homefix.com',
-      contactNumber: '+20 155 666 7777',
-      status: true,
-      address: 'Giza, Egypt',
-      role: 'admin'
-    },
-    {
-      id: 4,
-      firstName: 'Nourhan',
-      lastName: 'Design',
-      email: 'nourhan@homefix.com',
-      contactNumber: '+20 100 888 9999',
-      status: true,
-      address: 'Cairo, Egypt',
-      role: 'admin'
-    },
-    {
-      id: 5,
-      firstName: 'Hagar',
-      lastName: 'Dev',
-      email: 'hagar@homefix.com',
-      contactNumber: '+20 122 444 5555',
-      status: true,
-      address: 'Mansoura, Egypt',
-      role: 'admin'
-    }
+    { id: 1, firstName: 'Kerolos', lastName: 'Admin', email: 'kerolos@homefix.com', contactNumber: '+201234567890', status: true, address: 'Cairo, Egypt', role: 'admin' },
+    { id: 2, firstName: 'Youssef', lastName: 'Manager', email: 'youssef@homefix.com', contactNumber: '+201112223333', status: true, address: 'Alexandria, Egypt', role: 'admin' }
   ]);
 
-  const [loading, setLoading] = useState(false);
+  // Categories & Subcategories State
+  const [categories, setCategories] = useState([
+    { id: 1, name: 'Plumbing', color: '#EF4444', status: true, image: '', description: 'Water and pipe systems' },
+    { id: 2, name: 'Electrical', color: '#F59E0B', status: true, image: '', description: 'Wiring and power' }
+  ]);
+
+  const [subcategories, setSubcategories] = useState([
+    { id: 1, categoryId: 1, name: 'Leak Repair', status: true, description: 'Fixing leaky pipes' },
+    { id: 2, categoryId: 2, name: 'Fixture Install', status: true, description: 'Installing lights' }
+  ]);
+
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
     const savedUser = localStorage.getItem('currentUser');
@@ -98,13 +67,9 @@ function App() {
     localStorage.removeItem('currentUser');
   };
 
+  // User Handlers
   const handleAddUser = (newUser) => {
-    const userToAdd = {
-      ...newUser,
-      id: users.length + 1,
-      status: newUser.status !== undefined ? newUser.status : true,
-    };
-    setUsers([...users, userToAdd]);
+    setUsers([...users, { ...newUser, id: users.length + 1, status: newUser.status ?? true }]);
     setCurrentView('users');
   };
 
@@ -114,58 +79,103 @@ function App() {
     setCurrentView('users');
   };
 
-  const handleStartEdit = (user) => {
-    setEditingUser(user);
-    setCurrentView('add-user');
+  // Category Handlers
+  const handleAddCategory = (newCat) => {
+    if (editingCategory) {
+      setCategories(categories.map(c => c.id === editingCategory.id ? { ...c, ...newCat } : c));
+      setEditingCategory(null);
+    } else {
+      setCategories([...categories, { ...newCat, id: Date.now() }]);
+    }
+    setCurrentView('categories');
   };
 
-  const handleDeleteUser = (id) => {
-    setUsers(users.filter((user) => user.id !== id));
+  const handleDeleteCategory = (id) => setCategories(categories.filter(c => c.id !== id));
+
+  const handleToggleCategoryStatus = (id) => {
+    setCategories(categories.map(c => c.id === id ? { ...c, status: !c.status } : c));
   };
 
-  if (!isAuthenticated) {
-    return <Login onLogin={handleLogin} />;
-  }
+  // Subcategory Handlers
+  const handleAddSubcategory = (newSub) => {
+    if (editingSubcategory) {
+      setSubcategories(subcategories.map(s => s.id === editingSubcategory.id ? { ...s, ...newSub } : s));
+      setEditingSubcategory(null);
+    } else {
+      setSubcategories([...subcategories, { ...newSub, id: Date.now() }]);
+    }
+    setCurrentView('subcategories');
+  };
+
+  const handleDeleteSubcategory = (id) => setSubcategories(subcategories.filter(s => s.id !== id));
+
+  const handleToggleSubStatus = (id) => {
+    setSubcategories(subcategories.map(s => s.id === id ? { ...s, status: !s.status } : s));
+  };
+
+  if (!isAuthenticated) return <Login onLogin={handleLogin} />;
 
   return (
-    <div className='flex h-screen bg-homefix-secondary text-homefix-text font-sans' dir='ltr'>
-      {/* Sidebar - Desktop */}
-      <div className='hidden lg:flex h-full'>
+    <div className='flex h-screen bg-homefix-secondary text-homefix-text font-sans relative overflow-hidden' dir='ltr'>
+      {/* Mobile Sidebar Overlay */}
+      {isSidebarOpen && (
+        <div
+          className='fixed inset-0 bg-black/50 z-20 lg:hidden'
+          onClick={() => setIsSidebarOpen(false)}
+        ></div>
+      )}
+
+      {/* Sidebar - Desktop & Mobile Drawer */}
+      <div className={`fixed inset-y-0 left-0 transform ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:relative lg:translate-x-0 transition-transform duration-300 ease-in-out z-30 h-full`}>
         <Sidebar
           currentView={currentView}
           setCurrentView={(view) => {
-            if (view !== 'add-user') setEditingUser(null);
+            setEditingUser(null);
+            setEditingCategory(null);
+            setEditingSubcategory(null);
             setCurrentView(view);
+            setIsSidebarOpen(false); // Close sidebar on mobile after clicking
           }}
           userName={currentUser}
           onLogout={handleLogout}
+          isOpen={isSidebarOpen}
+          setIsOpen={setIsSidebarOpen}
         />
       </div>
 
-      {/* Main Content Area */}
       <div className='flex-1 flex flex-col min-w-0 overflow-hidden'>
-        <Header currentView={currentView} setCurrentView={setCurrentView} />
+        <Header
+          currentView={currentView}
+          setCurrentView={setCurrentView}
+          onMenuClick={() => setIsSidebarOpen(true)}
+        />
 
-        <main className='flex-1 overflow-y-auto px-4 py-8 lg:px-10 lg:py-10 scroll-smooth'>
-          <div className='max-w-[1600px] mx-auto'>
+        <main className='flex-1 overflow-y-auto px-4 py-6 lg:px-8 lg:py-8 scroll-smooth'>
+          <div className='max-w-[1400px] mx-auto'>
             {currentView === 'dashboard' && <Dashboard />}
+
             {currentView === 'users' && (
-              <UsersList
-                users={users}
-                onDeleteUser={handleDeleteUser}
-                onEditUser={handleStartEdit}
-                setCurrentView={setCurrentView}
-              />
+              <UsersList users={users} onDeleteUser={(id) => setUsers(users.filter(u => u.id !== id))} onEditUser={(u) => { setEditingUser(u); setCurrentView('add-user'); }} setCurrentView={setCurrentView} />
             )}
+
             {currentView === 'add-user' && (
-              <AddUser
-                onAddUser={editingUser ? handleEditUser : handleAddUser}
-                setCurrentView={(view) => {
-                  setEditingUser(null);
-                  setCurrentView(view);
-                }}
-                initialData={editingUser}
-              />
+              <AddUser onAddUser={editingUser ? handleEditUser : handleAddUser} setCurrentView={setCurrentView} initialData={editingUser} />
+            )}
+
+            {currentView === 'categories' && (
+              <CategoriesList categories={categories} subcategories={subcategories} onDeleteCategory={handleDeleteCategory} onEditCategory={(c) => { setEditingCategory(c); setCurrentView('add-category'); }} onToggleStatus={handleToggleCategoryStatus} />
+            )}
+
+            {currentView === 'add-category' && (
+              <AddCategory onAddCategory={handleAddCategory} initialData={editingCategory} setCurrentView={setCurrentView} />
+            )}
+
+            {currentView === 'subcategories' && (
+              <SubcategoriesList subcategories={subcategories} categories={categories} onDeleteSubcategory={handleDeleteSubcategory} onEditSubcategory={(s) => { setEditingSubcategory(s); setCurrentView('add-subcategory'); }} onToggleStatus={handleToggleSubStatus} />
+            )}
+
+            {currentView === 'add-subcategory' && (
+              <AddSubcategory onAddSubcategory={handleAddSubcategory} categories={categories} initialData={editingSubcategory} setCurrentView={setCurrentView} />
             )}
           </div>
         </main>

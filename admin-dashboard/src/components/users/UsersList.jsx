@@ -47,19 +47,19 @@ const UsersList = ({ users, onDeleteUser, onEditUser, setCurrentView }) => {
           <table className='w-full'>
             <thead>
               <tr className='bg-homefix-secondary/50 border-b border-homefix-secondary'>
-                <th className='px-8 py-5 text-left text-[12px] font-bold text-homefix-text/40 uppercase tracking-widest'>
+                <th className='px-6 py-4 text-left text-[11px] font-bold text-homefix-text/40 uppercase tracking-widest'>
                   Name
                 </th>
-                <th className='px-8 py-5 text-left text-[12px] font-bold text-homefix-text/40 uppercase tracking-widest'>
+                <th className='px-6 py-4 text-left text-[11px] font-bold text-homefix-text/40 uppercase tracking-widest'>
                   Contact Number
                 </th>
-                <th className='px-8 py-5 text-left text-[12px] font-bold text-homefix-text/40 uppercase tracking-widest'>
+                <th className='px-6 py-4 text-left text-[11px] font-bold text-homefix-text/40 uppercase tracking-widest'>
                   Role
                 </th>
-                <th className='px-8 py-5 text-left text-[12px] font-bold text-homefix-text/40 uppercase tracking-widest'>
+                <th className='px-6 py-4 text-left text-[11px] font-bold text-homefix-text/40 uppercase tracking-widest'>
                   Status
                 </th>
-                <th className='px-8 py-5 text-right text-[12px] font-bold text-homefix-text/40 uppercase tracking-widest'>
+                <th className='px-6 py-4 text-right text-[11px] font-bold text-homefix-text/40 uppercase tracking-widest'>
                   Action
                 </th>
               </tr>
@@ -70,52 +70,52 @@ const UsersList = ({ users, onDeleteUser, onEditUser, setCurrentView }) => {
                   key={user.id}
                   className='hover:bg-homefix-secondary/30 transition-colors group'
                 >
-                  <td className='px-8 py-5'>
-                    <div className='flex items-center gap-4'>
-                      <div className='w-10 h-10 rounded-full bg-homefix-primary/10 flex items-center justify-center text-homefix-primary font-bold text-sm'>
+                  <td className='px-6 py-4'>
+                    <div className='flex items-center gap-3'>
+                      <div className='w-9 h-9 rounded-full bg-homefix-primary/10 flex items-center justify-center text-homefix-primary font-bold text-xs'>
                         {user.firstName?.charAt(0)}
                       </div>
                       <div>
-                        <p className='text-sm font-bold text-homefix-text'>{user.firstName} {user.lastName}</p>
-                        <p className='text-[10px] text-homefix-text/40 font-medium'>{user.email}</p>
+                        <p className='text-xs font-bold text-homefix-text'>{user.firstName} {user.lastName}</p>
+                        <p className='text-[9px] text-homefix-text/40 font-medium'>{user.email}</p>
                       </div>
                     </div>
                   </td>
-                  <td className='px-8 py-5'>
-                    <p className='text-sm font-medium text-homefix-text/70'>{user.contactNumber || 'N/A'}</p>
+                  <td className='px-6 py-4'>
+                    <p className='text-xs font-medium text-homefix-text/70'>{user.contactNumber || 'N/A'}</p>
                   </td>
-                  <td className='px-8 py-5'>
-                    <span className='inline-flex items-center px-2 py-0.5 rounded-md bg-homefix-accent/10 text-homefix-accent text-[10px] font-bold uppercase tracking-wider'>
+                  <td className='px-6 py-4'>
+                    <span className='inline-flex items-center px-1.5 py-0.5 rounded bg-homefix-accent/10 text-homefix-accent text-[9px] font-bold uppercase tracking-wider'>
                       {user.role}
                     </span>
                   </td>
-                  <td className='px-8 py-5'>
-                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide uppercase ${user.status ? 'bg-homefix-success/10 text-homefix-success border border-homefix-success/20' : 'bg-homefix-alert/10 text-homefix-alert border border-homefix-alert/20'}`}>
+                  <td className='px-6 py-4'>
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wide uppercase ${user.status ? 'bg-homefix-success/10 text-homefix-success border border-homefix-success/20' : 'bg-homefix-alert/10 text-homefix-alert border border-homefix-alert/20'}`}>
                       {user.status ? 'Active' : 'Inactive'}
                     </span>
                   </td>
-                  <td className='px-8 py-5 text-right'>
-                    <div className='flex justify-end items-center gap-2'>
+                  <td className='px-6 py-4 text-right'>
+                    <div className='flex justify-end items-center gap-1.5'>
                       <button
                         onClick={() => setSelectedUser(user)}
-                        className='p-2 text-homefix-text/30 hover:text-homefix-accent hover:bg-homefix-accent/5 rounded-lg transition-all-300'
+                        className='p-1.5 text-homefix-text/30 hover:text-homefix-accent hover:bg-homefix-accent/5 rounded-lg transition-all-300'
                         title="View Details"
                       >
-                        <Eye className='w-4 h-4' />
+                        <Eye className='w-3.5 h-3.5' />
                       </button>
                       <button
                         onClick={() => onEditUser(user)}
-                        className='p-2 text-homefix-text/30 hover:text-homefix-primary hover:bg-homefix-primary/5 rounded-lg transition-all-300'
+                        className='p-1.5 text-homefix-text/30 hover:text-homefix-primary hover:bg-homefix-primary/5 rounded-lg transition-all-300'
                         title="Edit"
                       >
-                        <Edit2 className='w-4 h-4' />
+                        <Edit2 className='w-3.5 h-3.5' />
                       </button>
                       <button
                         onClick={() => handleDelete(user.id, `${user.firstName} ${user.lastName}`)}
-                        className='p-2 text-homefix-text/30 hover:text-homefix-alert hover:bg-homefix-alert/5 rounded-lg transition-all-300'
+                        className='p-1.5 text-homefix-text/30 hover:text-homefix-alert hover:bg-homefix-alert/5 rounded-lg transition-all-300'
                         title="Delete"
                       >
-                        <Trash2 className='w-4 h-4' />
+                        <Trash2 className='w-3.5 h-3.5' />
                       </button>
                     </div>
                   </td>

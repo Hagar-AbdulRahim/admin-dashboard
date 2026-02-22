@@ -12,11 +12,11 @@ const Dashboard = () => {
   */
 
   return (
-    <div className='space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700'>
+    <div className='space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700'>
       {/* Simple Dashboard Message */}
-      <div className='bg-white border-2 border-homefix-accent/10 rounded-[32px] p-12 text-center shadow-premium bg-gradient-to-br from-white to-homefix-bg'>
-        <h2 className='text-3xl font-black text-homefix-primary mb-4 tracking-tight'>Welcome to HomeFix Project Dashboard</h2>
-        <p className='text-homefix-text/60 text-lg font-medium'>
+      <div className='bg-white border border-homefix-accent/10 rounded-2xl p-8 text-center shadow-sm bg-gradient-to-br from-white to-homefix-bg'>
+        <h2 className='text-xl font-black text-homefix-primary mb-2 tracking-tight'>Welcome to HomeFix Project Dashboard</h2>
+        <p className='text-homefix-text/60 text-sm font-medium'>
           Manage your system with ease. Start by navigating through the blue-themed professional sidebar.
         </p>
       </div>

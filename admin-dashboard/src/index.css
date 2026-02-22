@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 @config "../tailwind.config.js";
 
+html {
+  font-size: 90%;
+}
+
 @layer base {
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -8,6 +12,7 @@
     -moz-osx-font-smoothing: grayscale;
     background: #F8FAFC;
     color: #1E293B;
+    font-size: 0.875rem; /* 14px based on 16px default, but we have 90% html so it will be smaller */
   }
 }
 
