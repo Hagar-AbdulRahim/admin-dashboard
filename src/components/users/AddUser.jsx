@@ -1,0 +1,266 @@
+import React, { useState } from 'react';
+import { ChevronLeft } from 'lucide-react';
+
+const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
+  const isEdit = !!initialData;
+
+  const [form, setForm] = useState({
+    firstName: initialData?.firstName || '',
+    lastName: initialData?.lastName || '',
+    username: initialData?.username || '',
+    email: initialData?.email || '',
+    contactNumber: initialData?.contactNumber || '',
+    password: '',
+    confirmPassword: '',
+    role: initialData?.role || 'admin',
+    status: initialData?.status ?? true,
+    address: initialData?.address || '',
+    description: initialData?.description || '',
+  });
+
+  const [errors, setErrors] = useState({});
+
+  const validateForm = () => {
+    const newErrors = {};
+    if (!form.firstName.trim()) newErrors.firstName = 'First name is required';
+    if (!form.lastName.trim()) newErrors.lastName = 'Last name is required';
+    if (!form.username.trim()) newErrors.username = 'Username is required';
+    if (!form.email.trim()) {
+      newErrors.email = 'Email is required';
+    } else if (!/\S+@\S+\.\S+/.test(form.email)) {
+      newErrors.email = 'Email is invalid';
+    }
+    if (!isEdit) {
+      if (!form.password) newErrors.password = 'Password is required';
+      if (!form.confirmPassword) newErrors.confirmPassword = 'Confirm password is required';
+      if (form.password !== form.confirmPassword) newErrors.confirmPassword = "Passwords don't match";
+    }
+    if (!form.contactNumber.trim()) newErrors.contactNumber = 'Contact number is required';
+    if (!form.address.trim()) newErrors.address = 'Address is required';
+    if (!form.description.trim()) newErrors.description = 'Description is required';
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (validateForm()) {
+      onAddUser(form);
+    }
+  };
+
+  const inputClass = (fieldName) => `w-full bg-white px-6 py-3 rounded-lg border ${errors[fieldName] ? 'border-red-500' : 'border-gray-300'} focus:border-black transition-all text-gray-600 outline-none cursor-text`;
+  const labelClass = "text-sm font-semibold text-gray-700 block mb-1.5";
+
+  return (
+    <div className='space-y-6' dir="ltr">
+      {/* Top Header */}
+      <div className='flex items-center justify-between'>
+        <div className='bg-white border border-gray-200 rounded-lg px-8 py-3 shadow-sm'>
+          <h2 className='text-lg font-medium text-gray-800'>{isEdit ? 'Update system user' : 'Add new system user'}</h2>
+        </div>
+        <button
+          onClick={() => setCurrentView('users')}
+          className='flex items-center gap-2 bg-black text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-800 transition-colors uppercase'
+        >
+          <ChevronLeft className='w-4 h-4' />
+          BACK
+        </button>
+      </div>
+
+      {/* Form Card */}
+      <div className='bg-white border border-gray-200 rounded-xl p-10 shadow-sm'>
+        <form onSubmit={handleSubmit} className='space-y-6 text-left'>
+          <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
+            <div className='space-y-1'>
+              <label className={labelClass}>
+                Name <span className='text-red-500'>*</span>
+              </label>
+              <input
+                type="text"
+                placeholder="Name"
+                className={inputClass('firstName')}
+                value={`${form.firstName} ${form.lastName}`.trim()}
+                onChange={(e) => {
+                  const [first, ...rest] = e.target.value.split(' ');
+                  setForm({ ...form, firstName: first || '', lastName: rest.join(' ') || '' });
+                  if (errors.firstName || errors.lastName) setErrors({ ...errors, firstName: '', lastName: '' });
+                }}
+                dir="ltr"
+              />
+              {(errors.firstName || errors.lastName) && <p className="text-red-500 text-xs mt-1">{errors.firstName || errors.lastName}</p>}
+            </div>
+            <div className='space-y-1'>
+              <label className={labelClass}>
+                Username <span className='text-red-500'>*</span>
+              </label>
+              <input
+                type="text"
+                placeholder="Username"
+                className={inputClass('username')}
+                value={form.username}
+                onChange={(e) => {
+                  setForm({ ...form, username: e.target.value });
+                  if (errors.username) setErrors({ ...errors, username: '' });
+                }}
+                dir="ltr"
+              />
+              {errors.username && <p className="text-red-500 text-xs mt-1">{errors.username}</p>}
+            </div>
+            <div className='space-y-1'>
+              <label className={labelClass}>
+                User Type <span className='text-red-500'>*</span>
+              </label>
+              <select
+                className={`${inputClass('role')} appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%22%20fill%3D%22none%22%20stroke%3D%22%236B7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:20px] bg-[right_1.5rem_center] bg-no-repeat cursor-default`}
+                value={form.role}
+                onChange={(e) => setForm({ ...form, role: e.target.value })}
+                dir="ltr"
+              >
+                <option value="admin">Admin</option>
+                <option value="user admin">User Admin</option>
+              </select>
+            </div>
+          </div>
+
+          <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
+            <div className='space-y-1'>
+              <label className={labelClass}>
+                Email <span className='text-red-500'>*</span>
+              </label>
+              <input
+                type="email"
+                placeholder="Email"
+                className={inputClass('email')}
+                value={form.email}
+                onChange={(e) => {
+                  setForm({ ...form, email: e.target.value });
+                  if (errors.email) setErrors({ ...errors, email: '' });
+                }}
+                dir="ltr"
+              />
+              {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+            </div>
+            <div className='space-y-1'>
+              <label className={labelClass}>
+                Password <span className='text-red-500'>*</span>
+              </label>
+              <input
+                type="password"
+                placeholder="Password"
+                className={inputClass('password')}
+                value={form.password}
+                onChange={(e) => {
+                  setForm({ ...form, password: e.target.value });
+                  if (errors.password) setErrors({ ...errors, password: '' });
+                }}
+                dir="ltr"
+              />
+              {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password}</p>}
+            </div>
+            <div className='space-y-1'>
+              <label className={labelClass}>
+                Confirm password <span className='text-red-500'>*</span>
+              </label>
+              <input
+                type="password"
+                placeholder="Confirm password"
+                className={inputClass('confirmPassword')}
+                value={form.confirmPassword}
+                onChange={(e) => {
+                  setForm({ ...form, confirmPassword: e.target.value });
+                  if (errors.confirmPassword) setErrors({ ...errors, confirmPassword: '' });
+                }}
+                dir="ltr"
+              />
+              {errors.confirmPassword && <p className="text-red-500 text-xs mt-1">{errors.confirmPassword}</p>}
+            </div>
+          </div>
+
+          <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
+            <div className='space-y-1'>
+              <label className={labelClass}>
+                Contact Number <span className='text-red-500'>*</span>
+              </label>
+              <input
+                type="tel"
+                placeholder="Contact Number"
+                className={inputClass('contactNumber')}
+                value={form.contactNumber}
+                onChange={(e) => {
+                  setForm({ ...form, contactNumber: e.target.value });
+                  if (errors.contactNumber) setErrors({ ...errors, contactNumber: '' });
+                }}
+                dir="ltr"
+              />
+              {errors.contactNumber && <p className="text-red-500 text-xs mt-1">{errors.contactNumber}</p>}
+            </div>
+            <div className='space-y-1'>
+              <label className={labelClass}>
+                Status <span className='text-red-500'>*</span>
+              </label>
+              <select
+                className={`${inputClass('status')} appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%22%20fill%3D%22none%22%20stroke%3D%22%236B7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:20px] bg-[right_1.5rem_center] bg-no-repeat cursor-default`}
+                value={form.status}
+                onChange={(e) => setForm({ ...form, status: e.target.value === 'true' })}
+                dir="ltr"
+              >
+                <option value="true">Status</option>
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+              </select>
+            </div>
+            <div className='space-y-1'>
+              <label className={labelClass}>
+                Address <span className='text-red-500'>*</span>
+              </label>
+              <input
+                type="text"
+                placeholder="Address"
+                className={inputClass('address')}
+                value={form.address}
+                onChange={(e) => {
+                  setForm({ ...form, address: e.target.value });
+                  if (errors.address) setErrors({ ...errors, address: '' });
+                }}
+                dir="ltr"
+              />
+              {errors.address && <p className="text-red-500 text-xs mt-1">{errors.address}</p>}
+            </div>
+          </div>
+
+          <div className='space-y-1'>
+            <label className={labelClass}>
+              Description <span className='text-red-500'>*</span>
+            </label>
+            <textarea
+              rows="4"
+              placeholder="Description"
+              className={`w-full bg-white px-6 py-3 rounded-lg border ${errors.description ? 'border-red-500' : 'border-gray-300'} focus:border-black transition-all text-gray-600 outline-none resize-none cursor-text`}
+              value={form.description}
+              onChange={(e) => {
+                setForm({ ...form, description: e.target.value });
+                if (errors.description) setErrors({ ...errors, description: '' });
+              }}
+              dir="ltr"
+            ></textarea>
+            {errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
+          </div>
+
+          <div className='flex justify-end pt-4'>
+            <button
+              type="submit"
+              className="bg-black text-white px-12 py-3 rounded-lg font-medium hover:bg-gray-800 transition-colors uppercase tracking-wider shadow-md"
+            >
+              {isEdit ? 'Update' : 'Save'}
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default AddUser;
