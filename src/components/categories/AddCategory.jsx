@@ -29,18 +29,19 @@ const AddCategory = ({ onAddCategory, initialData, setCurrentView }) => {
         }
     };
 
-    const inputClass = (fieldName) => `w-full bg-white px-6 py-3.5 outline-none rounded-lg border ${errors[fieldName] ? 'border-red-500' : 'border-gray-300'} focus:border-black transition-all text-gray-600 text-left cursor-text`;
+    const inputClass = (fieldName) => `w-full bg-white px-6 py-3.5 rounded-lg border-2 ${errors[fieldName] ? 'border-red-500' : 'border-gray-200'} focus:border-gray-400 transition-all text-homefix-text outline-none cursor-text focus:ring-4 focus:ring-gray-100 shadow-sm`;
+    const labelClass = "text-[10px] font-black text-homefix-primary uppercase tracking-widest block mb-2 px-1";
 
     return (
         <div className='space-y-6' dir="ltr">
             {/* Top Header */}
             <div className='flex items-center justify-between'>
-                <div className='bg-white border border-gray-200 rounded-lg px-8 py-3 shadow-sm'>
-                    <h2 className='text-lg font-medium text-gray-800'>{isEdit ? 'Update Category' : 'Add New Category'}</h2>
+                <div className='bg-white border border-homefix-border rounded-xl px-8 py-3 shadow-sm'>
+                    <h2 className='text-lg font-bold text-homefix-primary tracking-tight'>{isEdit ? 'Update Category' : 'Add New Category'}</h2>
                 </div>
                 <button
                     onClick={() => setCurrentView('categories')}
-                    className='flex items-center gap-2 bg-black text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-800 transition-colors uppercase'
+                    className='flex items-center gap-2 bg-homefix-primary text-white px-6 py-3 rounded-xl text-xs font-black hover:bg-homefix-primary/90 transition-all uppercase tracking-widest shadow-md active:scale-95'
                 >
                     <ChevronLeft className='w-4 h-4' />
                     BACK
@@ -48,36 +49,53 @@ const AddCategory = ({ onAddCategory, initialData, setCurrentView }) => {
             </div>
 
             {/* Form Card */}
-            <div className='bg-white border border-gray-200 rounded-xl p-10 shadow-sm'>
+            <div className='bg-white border border-homefix-border rounded-2xl p-10 shadow-premium'>
                 <form onSubmit={handleSubmit} className='space-y-8 text-left'>
-                    <div className='space-y-2'>
-                        <label className='text-base font-semibold text-gray-700 flex items-center gap-1'>
-                            Category Name <span className='text-red-500'>*</span>
-                        </label>
-                        <input
-                            type="text"
-                            placeholder="category name"
-                            className={inputClass('name')}
-                            value={form.name}
-                            onChange={(e) => {
-                                setForm({ ...form, name: e.target.value });
-                                if (errors.name) setErrors({ ...errors, name: '' });
-                            }}
-                            dir="ltr"
-                        />
-                        {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+                    <div className='grid grid-cols-1 md:grid-cols-2 gap-8'>
+                        <div className='space-y-1'>
+                            <label className={labelClass}>
+                                Category Name <span className='text-homefix-alert'>*</span>
+                            </label>
+                            <input
+                                type="text"
+                                placeholder="Category Name"
+                                className={inputClass('name')}
+                                value={form.name}
+                                onChange={(e) => {
+                                    setForm({ ...form, name: e.target.value });
+                                    if (errors.name) setErrors({ ...errors, name: '' });
+                                }}
+                                dir="ltr"
+                            />
+                            {errors.name && <p className="text-homefix-alert text-[10px] font-bold mt-1 uppercase">{errors.name}</p>}
+                        </div>
+
+                        <div className='space-y-1'>
+                            <label className={labelClass}>
+                                Status <span className='text-homefix-alert'>*</span>
+                            </label>
+                            <select
+                                className={`${inputClass('status')} appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%22%20fill%3D%22none%22%20stroke%3D%22%231E3A8A%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:18px] bg-[right_1.5rem_center] bg-no-repeat cursor-pointer text-xs font-bold uppercase`}
+                                value={form.status}
+                                onChange={(e) => setForm({ ...form, status: e.target.value === 'true' })}
+                                dir="ltr"
+                            >
+                                <option value="true">Active</option>
+                                <option value="false">Inactive</option>
+                            </select>
+                        </div>
                     </div>
 
-                    <div className='space-y-2'>
-                        <label className='text-base font-semibold text-gray-700 flex items-center gap-1'>
+                    <div className='space-y-1'>
+                        <label className={labelClass}>
                             Category Image
                         </label>
                         <div className='flex flex-col gap-4'>
-                            <label className="w-full bg-white px-6 py-3.5 rounded-lg border border-gray-300 flex items-center justify-between cursor-pointer hover:border-black transition-all group">
-                                <span className='text-gray-400 text-sm'>
+                            <label className="w-full bg-white px-6 py-4 rounded-xl border-2 border-homefix-border flex items-center justify-between cursor-pointer hover:border-homefix-primary transition-all group">
+                                <span className='text-gray-400 text-xs font-bold uppercase tracking-widest'>
                                     {form.image ? (typeof form.image === 'string' ? 'Current Image' : form.image.name) : 'Click to upload category image'}
                                 </span>
-                                <Upload className='w-5 h-5 text-gray-400 group-hover:text-black transition-colors' />
+                                <Upload className='w-5 h-5 text-homefix-primary group-hover:scale-110 transition-transform' />
                                 <input
                                     type='file'
                                     className='hidden'
@@ -96,7 +114,7 @@ const AddCategory = ({ onAddCategory, initialData, setCurrentView }) => {
                             </label>
 
                             {form.imagePreview && (
-                                <div className='relative w-32 h-32 rounded-lg overflow-hidden border border-gray-200 group'>
+                                <div className='relative w-32 h-32 rounded-2xl overflow-hidden border-2 border-homefix-border group shadow-md'>
                                     <img
                                         src={form.imagePreview}
                                         alt="Preview"
@@ -105,38 +123,23 @@ const AddCategory = ({ onAddCategory, initialData, setCurrentView }) => {
                                     <button
                                         type="button"
                                         onClick={() => setForm({ ...form, image: '', imagePreview: null })}
-                                        className='absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity'
+                                        className='absolute top-2 right-2 p-1.5 bg-homefix-alert text-white rounded-xl shadow-lg opacity-0 group-hover:opacity-100 transition-opacity'
                                     >
-                                        <X className='w-3 h-3' />
+                                        <X className='w-4 h-4' />
                                     </button>
                                 </div>
                             )}
                         </div>
                     </div>
 
-                    <div className='space-y-2'>
-                        <label className='text-base font-semibold text-gray-700 flex items-center gap-1'>
-                            Status <span className='text-red-500'>*</span>
-                        </label>
-                        <select
-                            className="w-full bg-white px-6 py-3.5 outline-none rounded-lg border border-gray-300 focus:border-black transition-all text-gray-600 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236B7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:20px] bg-[right_1.5rem_center] bg-no-repeat text-left cursor-default"
-                            value={form.status}
-                            onChange={(e) => setForm({ ...form, status: e.target.value === 'true' })}
-                            dir="ltr"
-                        >
-                            <option value="true">Active</option>
-                            <option value="false">Inactive</option>
-                        </select>
-                    </div>
-
-                    <div className='space-y-2'>
-                        <label className='text-base font-semibold text-gray-700 flex items-center gap-1'>
-                            Description <span className='text-red-500'>*</span>
+                    <div className='space-y-1'>
+                        <label className={labelClass}>
+                            Description <span className='text-homefix-alert'>*</span>
                         </label>
                         <textarea
                             rows="4"
-                            placeholder="Description"
-                            className={`w-full bg-white px-6 py-3.5 outline-none rounded-lg border ${errors.description ? 'border-red-500' : 'border-gray-300'} focus:border-black transition-all text-gray-600 resize-none text-left cursor-text`}
+                            placeholder="Detailed description..."
+                            className={`${inputClass('description')} resize-none`}
                             value={form.description}
                             onChange={(e) => {
                                 setForm({ ...form, description: e.target.value });
@@ -144,13 +147,13 @@ const AddCategory = ({ onAddCategory, initialData, setCurrentView }) => {
                             }}
                             dir="ltr"
                         ></textarea>
-                        {errors.description && <p className="text-red-500 text-sm mt-1">{errors.description}</p>}
+                        {errors.description && <p className="text-homefix-alert text-[10px] font-bold mt-1 uppercase">{errors.description}</p>}
                     </div>
 
                     <div className='flex justify-end pt-4'>
                         <button
                             type="submit"
-                            className="bg-black text-white px-12 py-3 rounded-lg font-medium hover:bg-gray-800 transition-colors uppercase tracking-wider shadow-md"
+                            className="bg-homefix-primary text-white px-12 py-3.5 rounded-xl font-black text-xs uppercase tracking-[0.2em] hover:bg-homefix-primary/90 transition-all shadow-xl active:scale-95"
                         >
                             {isEdit ? 'Update' : 'Save'}
                         </button>

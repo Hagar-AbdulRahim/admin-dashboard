@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Users, LogOut, LayoutDashboard, UserCircle, ChevronDown, ChevronRight, Palette, Layers, X } from 'lucide-react';
+import { Users, LogOut, LayoutDashboard, UserCircle, ChevronDown, ChevronRight, Palette, Layers, X, Briefcase } from 'lucide-react';
 
 const Sidebar = ({ currentView, setCurrentView, userName, onLogout, isOpen, setIsOpen }) => {
   const [usersOpen, setUsersOpen] = useState(false);
-  const [categoriesOpen, setCategoriesOpen] = useState(true);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(true);
 
   // New state for nested toggles
   const [catToggleOpen, setCatToggleOpen] = useState(true);
@@ -14,6 +15,7 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout, isOpen, setI
     if (!usersOpen) {
       setUsersOpen(true);
       setCategoriesOpen(false);
+      setServicesOpen(false);
     } else {
       setUsersOpen(false);
     }
@@ -23,8 +25,19 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout, isOpen, setI
     if (!categoriesOpen) {
       setCategoriesOpen(true);
       setUsersOpen(false);
+      setServicesOpen(false);
     } else {
       setCategoriesOpen(false);
+    }
+  };
+
+  const toggleServices = () => {
+    if (!servicesOpen) {
+      setServicesOpen(true);
+      setUsersOpen(false);
+      setCategoriesOpen(false);
+    } else {
+      setServicesOpen(false);
     }
   };
 
@@ -183,6 +196,23 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout, isOpen, setI
                 )}
               </div>
 
+            </div>
+          )}
+        </div>
+
+        {/* Service Management Group */}
+        <div className='space-y-1.5'>
+          <SectionToggle
+            isOpen={servicesOpen}
+            onClick={toggleServices}
+            label="Service Management"
+            icon={Briefcase}
+            activeViews={['services', 'add-service']}
+          />
+          {servicesOpen && (
+            <div className='ml-4 space-y-1 animate-in fade-in slide-in-from-top-4 duration-500'>
+              <NavItem viewId="services" label="Service List" isActive={currentView === 'services'} onClick={() => setCurrentView('services')} />
+              <NavItem viewId="add-service" label="Add Service" isActive={currentView === 'add-service'} onClick={() => setCurrentView('add-service')} />
             </div>
           )}
         </div>

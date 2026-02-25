@@ -8,6 +8,7 @@ export default {
     extend: {
       colors: {
         'homefix-primary': '#1E3A8A',
+        'homefix-primary-dark': '#0B1E4A',
         'homefix-accent': '#3B82F6',
         'homefix-bg': '#F8F9FA',
         'homefix-secondary': '#FAF9F6',

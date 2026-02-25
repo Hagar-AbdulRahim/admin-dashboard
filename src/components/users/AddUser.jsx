@@ -51,19 +51,19 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
     }
   };
 
-  const inputClass = (fieldName) => `w-full bg-white px-6 py-3 rounded-lg border ${errors[fieldName] ? 'border-red-500' : 'border-gray-300'} focus:border-black transition-all text-gray-600 outline-none cursor-text`;
-  const labelClass = "text-sm font-semibold text-gray-700 block mb-1.5";
+  const inputClass = (fieldName) => `w-full bg-white px-6 py-3 rounded-lg border-2 ${errors[fieldName] ? 'border-red-500' : 'border-gray-200'} focus:border-gray-400 transition-all text-homefix-text outline-none cursor-text focus:ring-4 focus:ring-gray-100 shadow-sm`;
+  const labelClass = "text-[10px] font-black text-homefix-primary uppercase tracking-widest block mb-2 px-1";
 
   return (
     <div className='space-y-6' dir="ltr">
       {/* Top Header */}
       <div className='flex items-center justify-between'>
-        <div className='bg-white border border-gray-200 rounded-lg px-8 py-3 shadow-sm'>
-          <h2 className='text-lg font-medium text-gray-800'>{isEdit ? 'Update system user' : 'Add new system user'}</h2>
+        <div className='bg-white border border-homefix-border rounded-xl px-8 py-3 shadow-sm'>
+          <h2 className='text-lg font-bold text-homefix-primary tracking-tight'>{isEdit ? 'Update system user' : 'Add new system user'}</h2>
         </div>
         <button
           onClick={() => setCurrentView('users')}
-          className='flex items-center gap-2 bg-black text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-800 transition-colors uppercase'
+          className='flex items-center gap-2 bg-homefix-primary text-white px-6 py-3 rounded-xl text-xs font-black hover:bg-homefix-primary/90 transition-all uppercase tracking-widest shadow-md active:scale-95'
         >
           <ChevronLeft className='w-4 h-4' />
           BACK
@@ -71,16 +71,16 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
       </div>
 
       {/* Form Card */}
-      <div className='bg-white border border-gray-200 rounded-xl p-10 shadow-sm'>
-        <form onSubmit={handleSubmit} className='space-y-6 text-left'>
-          <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
+      <div className='bg-white border border-homefix-border rounded-2xl p-10 shadow-premium'>
+        <form onSubmit={handleSubmit} className='space-y-8 text-left'>
+          <div className='grid grid-cols-1 md:grid-cols-3 gap-8'>
             <div className='space-y-1'>
               <label className={labelClass}>
-                Name <span className='text-red-500'>*</span>
+                Name <span className='text-homefix-alert'>*</span>
               </label>
               <input
                 type="text"
-                placeholder="Name"
+                placeholder="Full Name"
                 className={inputClass('firstName')}
                 value={form.fullName}
                 onChange={(e) => {
@@ -96,11 +96,11 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
                 }}
                 dir="ltr"
               />
-              {(errors.firstName || errors.lastName) && <p className="text-red-500 text-xs mt-1">{errors.firstName || errors.lastName}</p>}
+              {(errors.firstName || errors.lastName) && <p className="text-homefix-alert text-[10px] font-bold mt-1 uppercase">{errors.firstName || errors.lastName}</p>}
             </div>
             <div className='space-y-1'>
               <label className={labelClass}>
-                Username <span className='text-red-500'>*</span>
+                Username <span className='text-homefix-alert'>*</span>
               </label>
               <input
                 type="text"
@@ -113,14 +113,14 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
                 }}
                 dir="ltr"
               />
-              {errors.username && <p className="text-red-500 text-xs mt-1">{errors.username}</p>}
+              {errors.username && <p className="text-homefix-alert text-[10px] font-bold mt-1 uppercase">{errors.username}</p>}
             </div>
             <div className='space-y-1'>
               <label className={labelClass}>
-                User Type <span className='text-red-500'>*</span>
+                User Type <span className='text-homefix-alert'>*</span>
               </label>
               <select
-                className={`${inputClass('role')} appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%22%20fill%3D%22none%22%20stroke%3D%22%236B7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:20px] bg-[right_1.5rem_center] bg-no-repeat cursor-default`}
+                className={`${inputClass('role')} appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%22%20fill%3D%22none%22%20stroke%3D%22%231E3A8A%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:18px] bg-[right_1.5rem_center] bg-no-repeat cursor-pointer text-xs font-bold`}
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
                 dir="ltr"
@@ -131,14 +131,14 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
             </div>
           </div>
 
-          <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
+          <div className='grid grid-cols-1 md:grid-cols-3 gap-8'>
             <div className='space-y-1'>
               <label className={labelClass}>
-                Email <span className='text-red-500'>*</span>
+                Email <span className='text-homefix-alert'>*</span>
               </label>
               <input
                 type="email"
-                placeholder="Email"
+                placeholder="example@mail.com"
                 className={inputClass('email')}
                 value={form.email}
                 onChange={(e) => {
@@ -147,15 +147,15 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
                 }}
                 dir="ltr"
               />
-              {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+              {errors.email && <p className="text-homefix-alert text-[10px] font-bold mt-1 uppercase">{errors.email}</p>}
             </div>
             <div className='space-y-1'>
               <label className={labelClass}>
-                Password <span className='text-red-500'>*</span>
+                Password <span className='text-homefix-alert'>*</span>
               </label>
               <input
                 type="password"
-                placeholder="Password"
+                placeholder="********"
                 className={inputClass('password')}
                 value={form.password}
                 onChange={(e) => {
@@ -164,15 +164,15 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
                 }}
                 dir="ltr"
               />
-              {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password}</p>}
+              {errors.password && <p className="text-homefix-alert text-[10px] font-bold mt-1 uppercase">{errors.password}</p>}
             </div>
             <div className='space-y-1'>
               <label className={labelClass}>
-                Confirm password <span className='text-red-500'>*</span>
+                Confirm password <span className='text-homefix-alert'>*</span>
               </label>
               <input
                 type="password"
-                placeholder="Confirm password"
+                placeholder="********"
                 className={inputClass('confirmPassword')}
                 value={form.confirmPassword}
                 onChange={(e) => {
@@ -181,14 +181,14 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
                 }}
                 dir="ltr"
               />
-              {errors.confirmPassword && <p className="text-red-500 text-xs mt-1">{errors.confirmPassword}</p>}
+              {errors.confirmPassword && <p className="text-homefix-alert text-[10px] font-bold mt-1 uppercase">{errors.confirmPassword}</p>}
             </div>
           </div>
 
-          <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
+          <div className='grid grid-cols-1 md:grid-cols-3 gap-8'>
             <div className='space-y-1'>
               <label className={labelClass}>
-                Contact Number <span className='text-red-500'>*</span>
+                Contact Number <span className='text-homefix-alert'>*</span>
               </label>
               <input
                 type="tel"
@@ -201,30 +201,29 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
                 }}
                 dir="ltr"
               />
-              {errors.contactNumber && <p className="text-red-500 text-xs mt-1">{errors.contactNumber}</p>}
+              {errors.contactNumber && <p className="text-homefix-alert text-[10px] font-bold mt-1 uppercase">{errors.contactNumber}</p>}
             </div>
             <div className='space-y-1'>
               <label className={labelClass}>
-                Status <span className='text-red-500'>*</span>
+                Status <span className='text-homefix-alert'>*</span>
               </label>
               <select
-                className={`${inputClass('status')} appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%22%20fill%3D%22none%22%20stroke%3D%22%236B7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:20px] bg-[right_1.5rem_center] bg-no-repeat cursor-default`}
+                className={`${inputClass('status')} appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%22%20fill%3D%22none%22%20stroke%3D%22%231E3A8A%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:18px] bg-[right_1.5rem_center] bg-no-repeat cursor-pointer text-xs font-bold uppercase`}
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value === 'true' })}
                 dir="ltr"
               >
-                <option value="true">Status</option>
                 <option value="true">Active</option>
                 <option value="false">Inactive</option>
               </select>
             </div>
             <div className='space-y-1'>
               <label className={labelClass}>
-                Address <span className='text-red-500'>*</span>
+                Address <span className='text-homefix-alert'>*</span>
               </label>
               <input
                 type="text"
-                placeholder="Address"
+                placeholder="Home Address"
                 className={inputClass('address')}
                 value={form.address}
                 onChange={(e) => {
@@ -233,18 +232,18 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
                 }}
                 dir="ltr"
               />
-              {errors.address && <p className="text-red-500 text-xs mt-1">{errors.address}</p>}
+              {errors.address && <p className="text-homefix-alert text-[10px] font-bold mt-1 uppercase">{errors.address}</p>}
             </div>
           </div>
 
           <div className='space-y-1'>
             <label className={labelClass}>
-              Description <span className='text-red-500'>*</span>
+              Description <span className='text-homefix-alert'>*</span>
             </label>
             <textarea
               rows="4"
-              placeholder="Description"
-              className={`w-full bg-white px-6 py-3 rounded-lg border ${errors.description ? 'border-red-500' : 'border-gray-300'} focus:border-black transition-all text-gray-600 outline-none resize-none cursor-text`}
+              placeholder="Detailed description..."
+              className={`${inputClass('description')} resize-none`}
               value={form.description}
               onChange={(e) => {
                 setForm({ ...form, description: e.target.value });
@@ -252,13 +251,13 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
               }}
               dir="ltr"
             ></textarea>
-            {errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
+            {errors.description && <p className="text-homefix-alert text-[10px] font-bold mt-1 uppercase">{errors.description}</p>}
           </div>
 
           <div className='flex justify-end pt-4'>
             <button
               type="submit"
-              className="bg-black text-white px-12 py-3 rounded-lg font-medium hover:bg-gray-800 transition-colors uppercase tracking-wider shadow-md"
+              className="bg-homefix-primary text-white px-12 py-3.5 rounded-xl font-black text-xs uppercase tracking-[0.2em] hover:bg-homefix-primary/90 transition-all shadow-xl active:scale-95"
             >
               {isEdit ? 'Update' : 'Save'}
             </button>

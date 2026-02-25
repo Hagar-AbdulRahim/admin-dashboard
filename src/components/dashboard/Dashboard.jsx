@@ -1,6 +1,14 @@
 import React from 'react';
+import { Users, Layout, Layers, ShieldCheck } from 'lucide-react';
 
-const Dashboard = () => {
+const Dashboard = ({ users = [], categories = [], subcategories = [] }) => {
+  const stats = [
+    { label: 'Core Categories', value: categories.length, icon: Layout, color: 'bg-homefix-primary' },
+    { label: 'Subcategories', value: subcategories.length, icon: Layers, color: 'bg-homefix-accent' },
+    { label: 'System Admins', value: users.filter(u => u.role === 'admin' || u.role === 'user admin').length, icon: ShieldCheck, color: 'bg-indigo-500' },
+    { label: 'Total Users', value: users.length, icon: Users, color: 'bg-blue-400' },
+  ];
+
   return (
     <div className='space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700'>
       {/* Top Header */}
@@ -10,35 +18,30 @@ const Dashboard = () => {
         </div>
       </div>
 
-      <div className='bg-white border border-homefix-border rounded-2xl p-16 text-center shadow-premium relative overflow-hidden group'>
+      <div className='bg-white border border-homefix-border rounded-3xl p-12 text-center shadow-premium relative overflow-hidden group'>
         <div className="absolute top-0 right-0 w-64 h-64 bg-homefix-primary/5 rounded-full -mr-32 -mt-32 transition-transform group-hover:scale-110 duration-1000"></div>
         <div className="absolute bottom-0 left-0 w-32 h-32 bg-homefix-accent/5 rounded-full -ml-16 -mb-16 transition-transform group-hover:scale-125 duration-1000"></div>
 
-        <div className='max-w-3xl mx-auto space-y-6 relative z-10'>
-          <div className='inline-flex items-center justify-center w-24 h-24 bg-homefix-primary text-white rounded-3xl mb-6 shadow-xl transform transition-transform group-hover:rotate-12 duration-500'>
-            <svg className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <path d="M3 9L12 2L21 9V20C21 20.5304 20.7893 21.0391 20.4142 21.4142C20.0391 21.7893 19.5304 22 19 22H5C4.46957 22 3.96086 21.7893 3.58579 21.4142C3.21071 21.0391 3 20.5304 3 20V9Z" />
-              <path d="M9 22V12H15V22" />
-            </svg>
+        <div className='max-w-4xl mx-auto space-y-6 relative z-10'>
+          <div className='inline-flex items-center justify-center w-20 h-20 bg-homefix-primary text-white rounded-2xl mb-4 shadow-xl transform transition-transform group-hover:rotate-12 duration-500'>
+            <ShieldCheck className="w-10 h-10" />
           </div>
-          <h2 className='text-4xl font-black text-homefix-text tracking-tight'>Welcome to Petra Project Admin Panel</h2>
-          <p className='text-homefix-text/60 text-xl leading-relaxed font-medium'>
-            Optimize your workflow with our advanced management tools.
-            Monitor categories, subcategories, and system users from one centralized hub.
+          <h2 className='text-3xl font-black text-homefix-text tracking-tight'>Welcome to Petra Project Management</h2>
+          <p className='text-homefix-text/60 text-lg leading-relaxed font-medium max-w-2xl mx-auto'>
+            Centralized hub for monitoring categories, services, and user roles.
+            Real-time insights for your service ecosystem.
           </p>
-          <div className='pt-12 grid grid-cols-1 md:grid-cols-3 gap-8'>
-            <div className='p-8 bg-homefix-bg rounded-2xl border border-homefix-border hover:shadow-lg transition-all transform hover:-translate-y-1'>
-              <p className='text-4xl font-black text-homefix-primary'>12</p>
-              <p className='text-xs text-homefix-text/40 font-bold uppercase tracking-widest mt-2'>Core Categories</p>
-            </div>
-            <div className='p-8 bg-homefix-bg rounded-2xl border border-homefix-border hover:shadow-lg transition-all transform hover:-translate-y-1'>
-              <p className='text-4xl font-black text-homefix-primary'>45</p>
-              <p className='text-xs text-homefix-text/40 font-bold uppercase tracking-widest mt-2'>Subcategories</p>
-            </div>
-            <div className='p-8 bg-homefix-bg rounded-2xl border border-homefix-border hover:shadow-lg transition-all transform hover:-translate-y-1'>
-              <p className='text-4xl font-black text-homefix-primary'>8</p>
-              <p className='text-xs text-homefix-text/40 font-bold uppercase tracking-widest mt-2'>System Admins</p>
-            </div>
+
+          <div className='pt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6'>
+            {stats.map((stat, index) => (
+              <div key={index} className='p-6 bg-homefix-bg rounded-2xl border border-homefix-border hover:shadow-xl hover:border-homefix-primary/20 transition-all transform hover:-translate-y-1 bg-gradient-to-br from-white to-gray-50/50'>
+                <div className={`w-12 h-12 ${stat.color} text-white rounded-xl flex items-center justify-center mb-4 shadow-lg shadow-homefix-primary/10`}>
+                  <stat.icon className="w-6 h-6" />
+                </div>
+                <p className='text-3xl font-black text-homefix-text'>{stat.value}</p>
+                <p className='text-[10px] text-homefix-text/50 font-black uppercase tracking-widest mt-1'>{stat.label}</p>
+              </div>
+            ))}
           </div>
         </div>
       </div>

@@ -10,6 +10,11 @@ import AddCategory from './components/categories/AddCategory';
 import SubcategoriesList from './components/categories/SubcategoriesList';
 import AddSubcategory from './components/categories/AddSubcategory';
 
+import ServicesList from './components/services/ServicesList';
+import AddService from './components/services/AddService';
+
+import Toast from './components/common/Toast';
+
 const BASE_URL = '/api';
 
 function App() {
@@ -19,6 +24,14 @@ function App() {
   const [editingUser, setEditingUser] = useState(null);
   const [editingCategory, setEditingCategory] = useState(null);
   const [editingSubcategory, setEditingSubcategory] = useState(null);
+  const [editingService, setEditingService] = useState(null);
+
+  // Notification State
+  const [toast, setToast] = useState(null);
+
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+  };
 
   // Users State
   const [users, setUsers] = useState([]);
@@ -32,6 +45,12 @@ function App() {
   const [subcategories, setSubcategories] = useState([
     { id: 1, categoryId: 1, name: 'Leak Repair', status: true, description: 'Fixing leaky pipes' },
     { id: 2, categoryId: 2, name: 'Fixture Install', status: true, description: 'Installing lights' }
+  ]);
+
+  // Services State
+  const [services, setServices] = useState([
+    { id: 1, name: 'Main Pipe Fixing', categoryId: 1, subcategoryId: 1, pricingType: 'Fixed', price: '500', commissionType: 'Percentage', commissionValue: '10', discount: '5', status: true, description: 'Complete fix for main water pipes' },
+    { id: 2, name: 'Fancy Chandelier Install', categoryId: 2, subcategoryId: 2, pricingType: 'Hourly', price: '200', commissionType: 'Fixed Amount', commissionValue: '50', discount: '0', status: true, description: 'Installation of high-end lighting fixtures' }
   ]);
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -79,6 +98,7 @@ function App() {
     setCurrentUser(name);
     setIsAuthenticated(true);
     localStorage.setItem('currentUser', name);
+    showToast(`Welcome back, ${name}!`);
   };
 
   const handleLogout = async () => {
@@ -86,6 +106,7 @@ function App() {
       await fetch(`${BASE_URL}/auth/logout`, {
         credentials: 'include',
       });
+      showToast('Logged out successfully');
     } catch (error) {
       console.error('Logout error:', error);
     }
@@ -120,19 +141,31 @@ function App() {
       if (response.ok) {
         fetchUsers(); // Refresh list from server
         setCurrentView('users');
+        showToast('User added successfully');
       } else {
-        alert(data.msg || 'Failed to add user');
+        showToast(data.msg || 'Failed to add user', 'error');
       }
     } catch (error) {
       console.error('Error adding user:', error);
-      alert('Network error while adding user');
+      showToast('Network error while adding user', 'error');
     }
+  };
+
+  const handleToggleUserStatus = (id) => {
+    setUsers(users.map(u => u.id === id ? { ...u, status: !u.status } : u));
+    showToast('User status updated');
   };
 
   const handleEditUser = (updatedUser) => {
     setUsers(users.map(u => u.id === updatedUser.id ? { ...u, ...updatedUser } : u));
     setEditingUser(null);
     setCurrentView('users');
+    showToast('User updated successfully');
+  };
+
+  const handleDeleteUser = (id) => {
+    setUsers(users.filter(u => u.id !== id));
+    showToast('User deleted successfully');
   };
 
   // Category Handlers
@@ -140,16 +173,22 @@ function App() {
     if (editingCategory) {
       setCategories(categories.map(c => c.id === editingCategory.id ? { ...c, ...newCat } : c));
       setEditingCategory(null);
+      showToast('Category updated successfully');
     } else {
       setCategories([...categories, { ...newCat, id: Date.now() }]);
+      showToast('Category added successfully');
     }
     setCurrentView('categories');
   };
 
-  const handleDeleteCategory = (id) => setCategories(categories.filter(c => c.id !== id));
+  const handleDeleteCategory = (id) => {
+    setCategories(categories.filter(c => c.id !== id));
+    showToast('Category deleted successfully');
+  };
 
   const handleToggleCategoryStatus = (id) => {
     setCategories(categories.map(c => c.id === id ? { ...c, status: !c.status } : c));
+    showToast('Category status updated');
   };
 
   // Subcategory Handlers
@@ -157,16 +196,45 @@ function App() {
     if (editingSubcategory) {
       setSubcategories(subcategories.map(s => s.id === editingSubcategory.id ? { ...s, ...newSub } : s));
       setEditingSubcategory(null);
+      showToast('Subcategory updated successfully');
     } else {
       setSubcategories([...subcategories, { ...newSub, id: Date.now() }]);
+      showToast('Subcategory added successfully');
     }
     setCurrentView('subcategories');
   };
 
-  const handleDeleteSubcategory = (id) => setSubcategories(subcategories.filter(s => s.id !== id));
+  const handleDeleteSubcategory = (id) => {
+    setSubcategories(subcategories.filter(s => s.id !== id));
+    showToast('Subcategory deleted successfully');
+  };
 
   const handleToggleSubStatus = (id) => {
     setSubcategories(subcategories.map(s => s.id === id ? { ...s, status: !s.status } : s));
+    showToast('Subcategory status updated');
+  };
+
+  // Service Handlers
+  const handleAddService = (newService) => {
+    if (editingService) {
+      setServices(services.map(s => s.id === editingService.id ? { ...s, ...newService } : s));
+      setEditingService(null);
+      showToast('Service updated successfully');
+    } else {
+      setServices([...services, { ...newService, id: Date.now() }]);
+      showToast('Service added successfully');
+    }
+    setCurrentView('services');
+  };
+
+  const handleDeleteService = (id) => {
+    setServices(services.filter(s => s.id !== id));
+    showToast('Service deleted successfully');
+  };
+
+  const handleToggleServiceStatus = (id) => {
+    setServices(services.map(s => s.id === id ? { ...s, status: !s.status } : s));
+    showToast('Service status updated');
   };
 
   if (!isAuthenticated) return <Login onLogin={handleLogin} />;
@@ -189,6 +257,7 @@ function App() {
             setEditingUser(null);
             setEditingCategory(null);
             setEditingSubcategory(null);
+            setEditingService(null);
             setCurrentView(view);
             setIsSidebarOpen(false); // Close sidebar on mobile after clicking
           }}
@@ -208,10 +277,10 @@ function App() {
 
         <main className='flex-1 overflow-y-auto px-4 py-6 lg:px-8 lg:py-8 scroll-smooth'>
           <div className='max-w-[1400px] mx-auto'>
-            {currentView === 'dashboard' && <Dashboard />}
+            {currentView === 'dashboard' && <Dashboard users={users} categories={categories} subcategories={subcategories} />}
 
             {currentView === 'users' && (
-              <UsersList users={users} onDeleteUser={(id) => setUsers(users.filter(u => u.id !== id))} onEditUser={(u) => { setEditingUser(u); setCurrentView('add-user'); }} setCurrentView={setCurrentView} setUsers={setUsers} />
+              <UsersList users={users} onDeleteUser={handleDeleteUser} onEditUser={(u) => { setEditingUser(u); setCurrentView('add-user'); }} onToggleStatus={handleToggleUserStatus} setCurrentView={setCurrentView} setUsers={setUsers} />
             )}
 
             {currentView === 'add-user' && (
@@ -233,9 +302,24 @@ function App() {
             {currentView === 'add-subcategory' && (
               <AddSubcategory onAddSubcategory={handleAddSubcategory} categories={categories} initialData={editingSubcategory} setCurrentView={setCurrentView} />
             )}
+
+            {currentView === 'services' && (
+              <ServicesList services={services} categories={categories} subcategories={subcategories} onDeleteService={handleDeleteService} onEditService={(s) => { setEditingService(s); setCurrentView('add-service'); }} onToggleStatus={handleToggleServiceStatus} setCurrentView={setCurrentView} />
+            )}
+
+            {currentView === 'add-service' && (
+              <AddService onAddService={handleAddService} categories={categories} subcategories={subcategories} initialData={editingService} setCurrentView={setCurrentView} />
+            )}
           </div>
         </main>
       </div>
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
     </div>
   );
 }
