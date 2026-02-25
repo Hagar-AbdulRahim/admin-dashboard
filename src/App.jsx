@@ -15,7 +15,7 @@ import AddService from './components/services/AddService';
 
 import Toast from './components/common/Toast';
 
-const BASE_URL = '/api';
+const BASE_URL = 'http://localhost:3000';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -91,6 +91,30 @@ function App() {
   }, [isAuthenticated]);
 
   useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const response = await fetch(`${BASE_URL}/auth/check`, {
+          credentials: 'include',
+          headers: { 'ngrok-skip-browser-warning': 'true' }
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          if (data.id || data.user_id) {
+            setIsAuthenticated(true);
+            setCurrentUser(data.email || 'Admin');
+            localStorage.setItem('currentUser', data.email || 'Admin');
+          }
+        }
+      } catch (error) {
+        console.error('Auth check failed:', error);
+      }
+    };
+    
+    checkAuth();
+  }, []);
+
+  useEffect(() => {
     if (isAuthenticated) {
       (async () => {
         try {
@@ -113,9 +137,9 @@ function App() {
               lastName: u.last_name || '',
               email: u.email || '',
               address: u.address || '',
-              role: u.account_type || 'user',
+              account_type: u.account_type || 'user',
               status: u.status !== undefined ? u.status : (u.isActive !== undefined ? u.isActive : true),
-              contactNumber: u.contact_number || '-'
+              contact_number: u.contact_number || '-'
             }));
             setUsers(mappedUsers);
           }
@@ -161,9 +185,9 @@ function App() {
           lastname: newUser.lastName,
           email: newUser.email,
           password: newUser.password,
-          account_type: newUser.role,
+          account_type: newUser.account_type,
           address: newUser.address,
-          contact_number: newUser.contactNumber,
+          contact_number: newUser.contact_number,
           cityOrCities: ["Cairo"]
         })
       });
@@ -191,9 +215,9 @@ function App() {
                 lastName: u.last_name || '',
                 email: u.email || '',
                 address: u.address || '',
-                role: u.account_type || 'user',
+                account_type: u.account_type || 'user',
                 status: u.status !== undefined ? u.status : (u.isActive !== undefined ? u.isActive : true),
-                contactNumber: u.contact_number || '-'
+                contact_number: u.contact_number || '-'
               }));
               setUsers(mappedUsers);
             }

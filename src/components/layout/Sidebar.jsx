@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/static-components */
 import { useState } from 'react';
-import { Users, LogOut, LayoutDashboard, UserCircle, ChevronDown, ChevronRight, Palette, Layers, X } from 'lucide-react';
+import { Users, LogOut, LayoutDashboard, UserCircle, ChevronDown, ChevronRight, Palette, Layers, X, Briefcase } from 'lucide-react';
 
 const Sidebar = ({ currentView, setCurrentView, userName, onLogout, setIsOpen }) => {
   const [usersOpen, setUsersOpen] = useState(false);

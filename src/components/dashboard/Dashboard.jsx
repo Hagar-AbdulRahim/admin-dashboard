@@ -5,7 +5,7 @@ const Dashboard = ({ users = [], categories = [], subcategories = [] }) => {
   const stats = [
     { label: 'Core Categories', value: categories.length, icon: Layout, color: 'bg-homefix-primary' },
     { label: 'Subcategories', value: subcategories.length, icon: Layers, color: 'bg-homefix-accent' },
-    { label: 'System Admins', value: users.filter(u => u.role === 'admin' || u.role === 'user admin').length, icon: ShieldCheck, color: 'bg-indigo-500' },
+    { label: 'System Admins', value: users.filter(u => u.account_type === 'admin' || u.account_type === 'user admin').length, icon: ShieldCheck, color: 'bg-indigo-500' },
     { label: 'Total Users', value: users.length, icon: Users, color: 'bg-blue-400' },
   ];
 
