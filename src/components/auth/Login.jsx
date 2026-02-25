@@ -7,7 +7,7 @@ const Login = ({ onLogin }) => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
-    const API_URL = 'https://nonexponential-repulsively-kip.ngrok-free.dev/auth/login';
+    const API_URL = '/api/auth/login';
 
     const validateEmail = (email) => {
         return String(email)
@@ -41,7 +41,6 @@ const Login = ({ onLogin }) => {
                 credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
-                    'ngrok-skip-browser-warning': 'true'
                 },
                 body: JSON.stringify({ email, password }),
             });

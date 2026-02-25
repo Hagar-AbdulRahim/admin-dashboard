@@ -10,7 +10,7 @@ import AddCategory from './components/categories/AddCategory';
 import SubcategoriesList from './components/categories/SubcategoriesList';
 import AddSubcategory from './components/categories/AddSubcategory';
 
-const BASE_URL = 'https://nonexponential-repulsively-kip.ngrok-free.dev';
+const BASE_URL = '/api';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -21,10 +21,7 @@ function App() {
   const [editingSubcategory, setEditingSubcategory] = useState(null);
 
   // Users State
-  const [users, setUsers] = useState([
-    { id: 1, firstName: 'Kerolos', lastName: 'Admin', email: 'kerolos@homefix.com', contactNumber: '+201234567890', status: true, address: 'Cairo, Egypt', role: 'admin' },
-    { id: 2, firstName: 'Youssef', lastName: 'Manager', email: 'youssef@homefix.com', contactNumber: '+201112223333', status: true, address: 'Alexandria, Egypt', role: 'admin' }
-  ]);
+  const [users, setUsers] = useState([]);
 
   // Categories & Subcategories State
   const [categories, setCategories] = useState([
@@ -39,15 +36,44 @@ function App() {
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  /* 
   useEffect(() => {
-    const savedUser = localStorage.getItem('currentUser');
-    if (savedUser) {
-      setCurrentUser(savedUser);
-      setIsAuthenticated(true);
+    if (isAuthenticated) {
+      fetchUsers();
     }
-  }, []);
-  */
+  }, [isAuthenticated]);
+
+  const fetchUsers = async () => {
+    try {
+      const response = await fetch(`${BASE_URL}/user/`, {
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        const text = await response.text();
+        console.error(`Fetch failed with status ${response.status}:`, text);
+        return;
+      }
+
+      const data = await response.json();
+      const usersData = data.data || data; // Handle both { data: [...] } and [...]
+
+      if (Array.isArray(usersData)) {
+        const mappedUsers = usersData.map(u => ({
+          id: u.id || u.user_id,
+          firstName: u.firstName || u.first_name || '',
+          lastName: u.lastName || u.last_name || '',
+          email: u.email || '',
+          address: u.address || '',
+          role: u.role || u.account_type || 'user',
+          status: u.status !== undefined ? u.status : (u.isActive !== undefined ? u.isActive : true),
+          contactNumber: u.contactNumber || u.contact_number || '-'
+        }));
+        setUsers(mappedUsers);
+      }
+    } catch (error) {
+      console.error('Error fetching users:', error);
+    }
+  };
 
   const handleLogin = (name) => {
     setCurrentUser(name);
@@ -59,7 +85,6 @@ function App() {
     try {
       await fetch(`${BASE_URL}/auth/logout`, {
         credentials: 'include',
-        headers: { 'ngrok-skip-browser-warning': 'true' }
       });
     } catch (error) {
       console.error('Logout error:', error);
