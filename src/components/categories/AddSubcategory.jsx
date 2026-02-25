@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, Upload, X, Image as ImageIcon } from 'lucide-react';
+import { ChevronLeft, Upload, X } from 'lucide-react';
 
-const AddSubcategory = ({ onAddSubcategory, categories, initialData, setCurrentView }) => {
+const AddSubcategory = ({ onAddSubcategory, categories, initialData, setCurrentView, setEditingSubcategory }) => {
     const [formData, setFormData] = useState({
         name: '',
         categoryId: '',
@@ -15,6 +15,7 @@ const AddSubcategory = ({ onAddSubcategory, categories, initialData, setCurrentV
         if (initialData) {
             setFormData({
                 ...initialData,
+                categoryId: initialData.categoryId || initialData.category_id,
                 imagePreview: initialData.image || null
             });
         } else if (categories.length > 0 && !formData.categoryId) {
@@ -37,144 +38,125 @@ const AddSubcategory = ({ onAddSubcategory, categories, initialData, setCurrentV
     const handleSubmit = (e) => {
         e.preventDefault();
         if (validateForm()) {
-            onAddSubcategory(formData);
+            onAddSubcategory({
+                ...formData,
+                id: initialData?.id,
+                categoryId: Number(formData.categoryId)
+            });
         }
     };
 
-    const inputClass = (fieldName) => `w-full bg-white px-6 py-3.5 rounded-lg border-2 ${errors[fieldName] ? 'border-red-500' : 'border-gray-200'} focus:border-gray-400 transition-all text-homefix-text outline-none cursor-text focus:ring-4 focus:ring-gray-100 shadow-sm`;
-    const labelClass = "text-[10px] font-black text-homefix-primary uppercase tracking-widest block mb-2 px-1";
+    const handleCancel = () => {
+        if (setEditingSubcategory) {
+            setEditingSubcategory(null);
+        }
+        setCurrentView('subcategories');
+    };
+
+    const inputClass = (fieldName) => `w-full bg-white px-6 py-3.5 outline-none rounded-lg border ${errors[fieldName] ? 'border-red-500' : 'border-gray-300'} focus:border-homefix-primary transition-all text-gray-600 text-left cursor-text`;
+
+    const getCategoryColor = (catId) => {
+        const cat = categories?.find(c => c.id === Number(catId));
+        return cat?.color || '#1E3A8A';
+    };
 
     return (
         <div className='space-y-6' dir="ltr">
-            {/* Top Header */}
             <div className='flex items-center justify-between'>
-                <div className='bg-white border border-homefix-border rounded-xl px-8 py-3 shadow-sm'>
+                <div className='bg-white border border-homefix-border rounded-xl px-8 py-4 shadow-sm'>
                     <h2 className='text-lg font-bold text-homefix-primary tracking-tight'>{initialData ? 'Update Sub Category' : 'Add New Sub Category'}</h2>
                 </div>
                 <button
-                    onClick={() => setCurrentView('subcategories')}
-                    className='flex items-center gap-2 bg-homefix-primary text-white px-6 py-3 rounded-xl text-xs font-black hover:bg-homefix-primary/90 transition-all uppercase tracking-widest shadow-md active:scale-95'
+                    onClick={handleCancel}
+                    className='flex items-center gap-2 bg-homefix-primary text-white px-6 py-3 rounded-xl text-sm font-bold shadow-md active:scale-95'
                 >
                     <ChevronLeft className='w-4 h-4' />
                     BACK
                 </button>
             </div>
 
-            {/* Form Card */}
             <div className='bg-white border border-homefix-border rounded-2xl p-10 shadow-premium'>
                 <form onSubmit={handleSubmit} className='space-y-8 text-left'>
-                    <div className='grid grid-cols-1 md:grid-cols-2 gap-8'>
-                        <div className='space-y-1'>
-                            <label className={labelClass}>
-                                Sub category Name <span className='text-homefix-alert'>*</span>
-                            </label>
-                            <input
-                                type="text"
-                                placeholder="Sub Category Name"
-                                className={inputClass('name')}
-                                value={formData.name}
-                                onChange={(e) => {
-                                    setFormData({ ...formData, name: e.target.value });
-                                    if (errors.name) setErrors({ ...errors, name: '' });
-                                }}
-                                dir="ltr"
-                            />
-                            {errors.name && <p className="text-homefix-alert text-[10px] font-bold mt-1 uppercase">{errors.name}</p>}
-                        </div>
-
-                        <div className='space-y-1'>
-                            <label className={labelClass}>
-                                Category <span className='text-homefix-alert'>*</span>
-                            </label>
-                            <select
-                                className={`${inputClass('categoryId')} appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%22%20fill%3D%22none%22%20stroke%3D%22%231E3A8A%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:18px] bg-[right_1.5rem_center] bg-no-repeat cursor-pointer text-xs font-bold uppercase`}
-                                value={formData.categoryId}
-                                onChange={(e) => {
-                                    setFormData({ ...formData, categoryId: parseInt(e.target.value) });
-                                    if (errors.categoryId) setErrors({ ...errors, categoryId: '' });
-                                }}
-                                dir="ltr"
-                            >
-                                <option value="">Select Category</option>
-                                {categories.map(cat => (
-                                    <option key={cat.id} value={cat.id}>{cat.name}</option>
-                                ))}
-                            </select>
-                            {errors.categoryId && <p className="text-homefix-alert text-[10px] font-bold mt-1 uppercase">{errors.categoryId}</p>}
-                        </div>
+                    <div className='space-y-2'>
+                        <label className='text-base font-semibold text-homefix-text flex items-center gap-1'>
+                            Sub category Name <span className='text-red-500'>*</span>
+                        </label>
+                        <input
+                            type="text"
+                            placeholder="sub category name"
+                            className={inputClass('name')}
+                            value={formData.name}
+                            onChange={(e) => {
+                                setFormData({ ...formData, name: e.target.value });
+                                if (errors.name) setErrors({ ...errors, name: '' });
+                            }}
+                            dir="ltr"
+                        />
+                        {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
                     </div>
 
-                    <div className='grid grid-cols-1 md:grid-cols-2 gap-8'>
-                        <div className='space-y-1'>
-                            <label className={labelClass}>
-                                Status <span className='text-homefix-alert'>*</span>
-                            </label>
-                            <select
-                                className={`${inputClass('status')} appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%22%20fill%3D%22none%22%20stroke%3D%22%231E3A8A%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:18px] bg-[right_1.5rem_center] bg-no-repeat cursor-pointer text-xs font-bold uppercase`}
-                                value={formData.status}
-                                onChange={(e) => setFormData({ ...formData, status: e.target.value === 'true' })}
-                                dir="ltr"
-                            >
-                                <option value="true">Active</option>
-                                <option value="false">Inactive</option>
-                            </select>
-                        </div>
-
-                        <div className='space-y-1'>
-                            <label className={labelClass}>
-                                Subcategory Image
-                            </label>
-                            <div className='flex flex-col gap-4'>
-                                <label className="w-full bg-white px-6 py-3.5 rounded-xl border-2 border-homefix-border flex items-center justify-between cursor-pointer hover:border-homefix-primary transition-all group">
-                                    <span className='text-gray-400 text-xs font-bold uppercase tracking-widest'>
-                                        {formData.image ? (typeof formData.image === 'string' ? 'Current Image' : formData.image.name) : 'Click to upload category image'}
-                                    </span>
-                                    <Upload className='w-5 h-5 text-homefix-primary group-hover:scale-110 transition-transform' />
-                                    <input
-                                        type='file'
-                                        className='hidden'
-                                        accept="image/*"
-                                        onChange={(e) => {
-                                            const file = e.target.files[0];
-                                            if (file) {
-                                                const reader = new FileReader();
-                                                reader.onloadend = () => {
-                                                    setFormData({ ...formData, image: file, imagePreview: reader.result });
-                                                };
-                                                reader.readAsDataURL(file);
-                                            }
-                                        }}
-                                    />
-                                </label>
-
-                                {formData.imagePreview && (
-                                    <div className='relative w-32 h-32 rounded-2xl overflow-hidden border-2 border-homefix-border group shadow-md'>
-                                        <img
-                                            src={formData.imagePreview}
-                                            alt="Preview"
-                                            className='w-full h-full object-cover'
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => setFormData({ ...formData, image: '', imagePreview: null })}
-                                            className='absolute top-2 right-2 p-1.5 bg-homefix-alert text-white rounded-xl shadow-lg opacity-0 group-hover:opacity-100 transition-opacity'
-                                        >
-                                            <X className='w-4 h-4' />
-                                        </button>
-                                    </div>
-                                )}
+                    <div className='space-y-2'>
+                        <label className='text-base font-semibold text-homefix-text flex items-center gap-1'>
+                            Category <span className='text-red-500'>*</span>
+                        </label>
+                        <select
+                            className={`${inputClass('categoryId')} appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236B7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:20px] bg-[right_1.5rem_center] bg-no-repeat text-left cursor-default`}
+                            value={formData.categoryId}
+                            onChange={(e) => {
+                                setFormData({ ...formData, categoryId: parseInt(e.target.value) });
+                                if (errors.categoryId) setErrors({ ...errors, categoryId: '' });
+                            }}
+                            dir="ltr"
+                        >
+                            <option value="">Select Category</option>
+                            {categories.map(cat => (
+                                <option key={cat.id} value={cat.id}>
+                                    {cat.name}
+                                </option>
+                            ))}
+                        </select>
+                        {errors.categoryId && <p className="text-red-500 text-sm mt-1">{errors.categoryId}</p>}
+                        {formData.categoryId && (
+                            <div className='flex items-center gap-2 mt-2'>
+                                <span className='text-sm text-gray-500'>Preview:</span>
+                                <span 
+                                    className='inline-flex items-center gap-2 px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-lg border'
+                                    style={{ 
+                                        backgroundColor: `${getCategoryColor(formData.categoryId)}15`,
+                                        borderColor: getCategoryColor(formData.categoryId),
+                                        color: getCategoryColor(formData.categoryId)
+                                    }}
+                                >
+                                    <span className='w-2 h-2 rounded-full' style={{ backgroundColor: getCategoryColor(formData.categoryId) }}></span>
+                                    {categories.find(c => c.id === Number(formData.categoryId))?.name}
+                                </span>
                             </div>
-                        </div>
+                        )}
                     </div>
 
-                    <div className='space-y-1'>
-                        <label className={labelClass}>
-                            Description <span className='text-homefix-alert'>*</span>
+                    <div className='space-y-2'>
+                        <label className='text-base font-semibold text-homefix-text flex items-center gap-1'>
+                            Status <span className='text-red-500'>*</span>
+                        </label>
+                        <select
+                            className="w-full bg-white px-6 py-3.5 outline-none rounded-lg border border-gray-300 focus:border-homefix-primary transition-all text-gray-600 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236B7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:20px] bg-[right_1.5rem_center] bg-no-repeat text-left cursor-default"
+                            value={formData.status}
+                            onChange={(e) => setFormData({ ...formData, status: e.target.value === 'true' })}
+                            dir="ltr"
+                        >
+                            <option value="true">Active</option>
+                            <option value="false">Inactive</option>
+                        </select>
+                    </div>
+
+                    <div className='space-y-2'>
+                        <label className='text-base font-semibold text-homefix-text flex items-center gap-1'>
+                            Description <span className='text-red-500'>*</span>
                         </label>
                         <textarea
                             rows="4"
-                            placeholder="Detailed description..."
-                            className={`${inputClass('description')} resize-none`}
+                            placeholder="Description"
+                            className={`w-full bg-white px-6 py-3.5 outline-none rounded-lg border ${errors.description ? 'border-red-500' : 'border-gray-300'} focus:border-homefix-primary transition-all text-gray-600 resize-none text-left cursor-text`}
                             value={formData.description}
                             onChange={(e) => {
                                 setFormData({ ...formData, description: e.target.value });
@@ -188,7 +170,7 @@ const AddSubcategory = ({ onAddSubcategory, categories, initialData, setCurrentV
                     <div className='flex justify-end pt-4'>
                         <button
                             type="submit"
-                            className="bg-homefix-primary text-white px-12 py-3.5 rounded-xl font-black text-xs uppercase tracking-[0.2em] hover:bg-homefix-primary/90 transition-all shadow-xl active:scale-95"
+                            className="bg-homefix-primary text-white px-12 py-3 rounded-xl font-bold hover:bg-homefix-accent transition-colors uppercase tracking-wider shadow-md active:scale-95"
                         >
                             {initialData ? 'Update' : 'Save'}
                         </button>

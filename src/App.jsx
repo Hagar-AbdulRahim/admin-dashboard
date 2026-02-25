@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Sidebar from './components/layout/Sidebar';
 import Header from './components/layout/Header';
 import Dashboard from './components/dashboard/Dashboard';
@@ -33,66 +33,98 @@ function App() {
     setToast({ message, type });
   };
 
-  // Users State
   const [users, setUsers] = useState([]);
-
-  // Categories & Subcategories State
-  const [categories, setCategories] = useState([
-    { id: 1, name: 'Plumbing', color: '#EF4444', status: true, image: '', description: 'Water and pipe systems' },
-    { id: 2, name: 'Electrical', color: '#F59E0B', status: true, image: '', description: 'Wiring and power' }
-  ]);
-
-  const [subcategories, setSubcategories] = useState([
-    { id: 1, categoryId: 1, name: 'Leak Repair', status: true, description: 'Fixing leaky pipes' },
-    { id: 2, categoryId: 2, name: 'Fixture Install', status: true, description: 'Installing lights' }
-  ]);
-
-  // Services State
-  const [services, setServices] = useState([
-    { id: 1, name: 'Main Pipe Fixing', categoryId: 1, subcategoryId: 1, pricingType: 'Fixed', price: '500', commissionType: 'Percentage', commissionValue: '10', discount: '5', status: true, description: 'Complete fix for main water pipes' },
-    { id: 2, name: 'Fancy Chandelier Install', categoryId: 2, subcategoryId: 2, pricingType: 'Hourly', price: '200', commissionType: 'Fixed Amount', commissionValue: '50', discount: '0', status: true, description: 'Installation of high-end lighting fixtures' }
-  ]);
-
+  const [categories, setCategories] = useState([]);
+  const [subcategories, setSubcategories] = useState([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const fetchCategories = async () => {
+    try {
+      const response = await fetch(`${BASE_URL}/category`, {
+        credentials: 'include',
+        headers: { 'ngrok-skip-browser-warning': 'true' }
+      });
+      const data = await response.json();
+      if (data.data && Array.isArray(data.data)) {
+        const mapped = data.data.map(c => ({
+          id: c.category_id,
+          name: c.name,
+          color: c.color || '#1E3A8A',
+          status: c.status === 'active',
+          image: c.image || '',
+          description: c.description || ''
+        }));
+        setCategories(mapped);
+      }
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+    }
+  };
+
+  const fetchSubcategories = async () => {
+    try {
+      const response = await fetch(`${BASE_URL}/subcategory`, {
+        credentials: 'include',
+        headers: { 'ngrok-skip-browser-warning': 'true' }
+      });
+      const data = await response.json();
+      if (data.data && Array.isArray(data.data)) {
+        const mapped = data.data.map(s => ({
+          id: s.sub_category_id,
+          categoryId: s.category_id,
+          name: s.name,
+          status: s.status === 'active',
+          description: s.description || ''
+        }));
+        setSubcategories(mapped);
+      }
+    } catch (error) {
+      console.error('Error fetching subcategories:', error);
+    }
+  };
 
   useEffect(() => {
     if (isAuthenticated) {
-      fetchUsers();
+      fetchCategories();
+      fetchSubcategories();
     }
   }, [isAuthenticated]);
 
-  const fetchUsers = async () => {
-    try {
-      const response = await fetch(`${BASE_URL}/user/`, {
-        credentials: 'include',
-      });
+  useEffect(() => {
+    if (isAuthenticated) {
+      (async () => {
+        try {
+          const response = await fetch(`${BASE_URL}/user/`, {
+            credentials: 'include',
+          });
 
-      if (!response.ok) {
-        const text = await response.text();
-        console.error(`Fetch failed with status ${response.status}:`, text);
-        return;
-      }
+          if (!response.ok) {
+            const text = await response.text();
+            console.error(`Fetch failed with status ${response.status}:`, text);
+            return;
+          }
 
-      const data = await response.json();
-      const usersData = data.data || data; // Handle both { data: [...] } and [...]
+          const data = await response.json().then(data => Array.isArray(data.data) ? data.data : [data.data]);
 
-      if (Array.isArray(usersData)) {
-        const mappedUsers = usersData.map(u => ({
-          id: u.id || u.user_id,
-          firstName: u.firstName || u.first_name || '',
-          lastName: u.lastName || u.last_name || '',
-          email: u.email || '',
-          address: u.address || '',
-          role: u.role || u.account_type || 'user',
-          status: u.status !== undefined ? u.status : (u.isActive !== undefined ? u.isActive : true),
-          contactNumber: u.contactNumber || u.contact_number || '-'
-        }));
-        setUsers(mappedUsers);
-      }
-    } catch (error) {
-      console.error('Error fetching users:', error);
+          if (Array.isArray(data)) {
+            const mappedUsers = data.map(u => ({
+              id: u.user_id,
+              firstName: u.first_name || '',
+              lastName: u.last_name || '',
+              email: u.email || '',
+              address: u.address || '',
+              role: u.account_type || 'user',
+              status: u.status !== undefined ? u.status : (u.isActive !== undefined ? u.isActive : true),
+              contactNumber: u.contact_number || '-'
+            }));
+            setUsers(mappedUsers);
+          }
+        } catch (error) {
+          console.error('Error fetching users:', error);
+        }
+      })();
     }
-  };
+  }, [isAuthenticated]);
 
   const handleLogin = (name) => {
     setCurrentUser(name);
@@ -115,7 +147,6 @@ function App() {
     localStorage.removeItem('currentUser');
   };
 
-  // User Handlers
   const handleAddUser = async (newUser) => {
     try {
       const response = await fetch(`${BASE_URL}/user/`, {
@@ -133,13 +164,43 @@ function App() {
           account_type: newUser.role,
           address: newUser.address,
           contact_number: newUser.contactNumber,
-          cityOrCities: ["Cairo"] // Default or handle from UI if needed
+          cityOrCities: ["Cairo"]
         })
       });
 
       const data = await response.json();
       if (response.ok) {
-        fetchUsers(); // Refresh list from server
+        (async () => {
+          try {
+            const response = await fetch(`${BASE_URL}/user/`, {
+              credentials: 'include',
+            });
+
+            if (!response.ok) {
+              const text = await response.text();
+              console.error(`Fetch failed with status ${response.status}:`, text);
+              return;
+            }
+
+            const data = await response.json().then(data => data.data);
+
+            if (Array.isArray(data)) {
+              const mappedUsers = data.map(u => ({
+                id: u.user_id,
+                firstName: u.first_name || '',
+                lastName: u.last_name || '',
+                email: u.email || '',
+                address: u.address || '',
+                role: u.account_type || 'user',
+                status: u.status !== undefined ? u.status : (u.isActive !== undefined ? u.isActive : true),
+                contactNumber: u.contact_number || '-'
+              }));
+              setUsers(mappedUsers);
+            }
+          } catch (error) {
+            console.error('Error fetching users:', error);
+          }
+        })();
         setCurrentView('users');
         showToast('User added successfully');
       } else {
@@ -168,17 +229,35 @@ function App() {
     showToast('User deleted successfully');
   };
 
-  // Category Handlers
-  const handleAddCategory = (newCat) => {
-    if (editingCategory) {
-      setCategories(categories.map(c => c.id === editingCategory.id ? { ...c, ...newCat } : c));
-      setEditingCategory(null);
-      showToast('Category updated successfully');
-    } else {
-      setCategories([...categories, { ...newCat, id: Date.now() }]);
-      showToast('Category added successfully');
+  const handleAddCategory = async (newCat) => {
+    try {
+      const response = await fetch(`${BASE_URL}/category`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'ngrok-skip-browser-warning': 'true'
+        },
+        body: JSON.stringify({
+          name: newCat.name,
+          color: newCat.color || '#1E3A8A',
+          status: newCat.status ? 'active' : 'in_active',
+          image: newCat.image || '',
+          description: newCat.description || ''
+        })
+      });
+
+      const data = await response.json();
+      if (response.ok) {
+        fetchCategories();
+        setCurrentView('categories');
+      } else {
+        alert(data.msg || 'Failed to add category');
+      }
+    } catch (error) {
+      console.error('Error adding category:', error);
+      alert('Network error while adding category');
     }
-    setCurrentView('categories');
   };
 
   const handleDeleteCategory = (id) => {
@@ -201,7 +280,6 @@ function App() {
       setSubcategories([...subcategories, { ...newSub, id: Date.now() }]);
       showToast('Subcategory added successfully');
     }
-    setCurrentView('subcategories');
   };
 
   const handleDeleteSubcategory = (id) => {
@@ -292,7 +370,12 @@ function App() {
             )}
 
             {currentView === 'add-category' && (
-              <AddCategory onAddCategory={handleAddCategory} initialData={editingCategory} setCurrentView={setCurrentView} />
+              <AddCategory
+                onAddCategory={editingCategory ? handleEditCategory : handleAddCategory}
+                initialData={editingCategory}
+                setCurrentView={setCurrentView}
+                setEditingCategory={setEditingCategory}
+              />
             )}
 
             {currentView === 'subcategories' && (
@@ -300,7 +383,13 @@ function App() {
             )}
 
             {currentView === 'add-subcategory' && (
-              <AddSubcategory onAddSubcategory={handleAddSubcategory} categories={categories} initialData={editingSubcategory} setCurrentView={setCurrentView} />
+              <AddSubcategory
+                onAddSubcategory={editingSubcategory ? handleEditSubcategory : handleAddSubcategory}
+                categories={categories}
+                initialData={editingSubcategory}
+                setCurrentView={setCurrentView}
+                setEditingSubcategory={setEditingSubcategory}
+              />
             )}
 
             {currentView === 'services' && (

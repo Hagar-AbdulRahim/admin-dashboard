@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { Users, LogOut, LayoutDashboard, UserCircle, ChevronDown, ChevronRight, Palette, Layers, X, Briefcase } from 'lucide-react';
+/* eslint-disable react-hooks/static-components */
+import { useState } from 'react';
+import { Users, LogOut, LayoutDashboard, UserCircle, ChevronDown, ChevronRight, Palette, Layers, X } from 'lucide-react';
 
-const Sidebar = ({ currentView, setCurrentView, userName, onLogout, isOpen, setIsOpen }) => {
+const Sidebar = ({ currentView, setCurrentView, userName, onLogout, setIsOpen }) => {
   const [usersOpen, setUsersOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(true);
@@ -59,7 +60,7 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout, isOpen, setI
     }
   };
 
-  const NavItem = ({ viewId, label, isActive, onClick, isSubItem = false }) => (
+  const NavItem = ({ label, isActive, onClick, isSubItem = false }) => (
     <button
       onClick={onClick}
       className={`w-full flex items-center gap-4 py-3 text-sm rounded-xl transition-all duration-500 border-l-4 ${isSubItem ? 'pl-8 text-[11px]' : 'px-4'} ${isActive

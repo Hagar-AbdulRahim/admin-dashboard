@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { ChevronsUpDown, Search, Trash2, Plus } from 'lucide-react';
 
-const CategoriesList = ({ categories, onDeleteCategory, onEditCategory, onToggleStatus, setCurrentView }) => {
+const CategoriesList = ({ categories, subcategories, onDeleteCategory, onEditCategory, onToggleStatus, setCurrentView, setCategories }) => {
     const [searchTerm, setSearchTerm] = useState('');
     const [filterStatus, setFilterStatus] = useState('ALL');
     const [bulkAction, setBulkAction] = useState('');
+
+    const getCategorySubCount = (catId) => subcategories?.filter(s => s.categoryId === catId).length || 0;
 
     const filtered = categories.filter(cat => {
         const matchSearch = String(cat.name).toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -79,14 +81,14 @@ const CategoriesList = ({ categories, onDeleteCategory, onEditCategory, onToggle
                                         <ChevronsUpDown className='w-3 h-3 text-white/40' /> Name
                                     </div>
                                 </th>
-                                <th className='px-6 py-6 font-black text-[10px] uppercase tracking-[0.2em] border-r border-white/10 text-center'>
-                                    <div className='flex items-center gap-2 justify-center'>
-                                        <ChevronsUpDown className='w-3 h-3 text-white/40' /> Description
+                                <th className='px-6 py-5 font-bold text-xs uppercase tracking-wider text-center'>
+                                    <div className='flex items-center gap-2 cursor-pointer justify-center'>
+                                        <ChevronsUpDown className='w-3 h-3' /> Color
                                     </div>
                                 </th>
-                                <th className='px-6 py-6 font-black text-[10px] uppercase tracking-[0.2em] border-r border-white/10 text-center'>
-                                    <div className='flex items-center gap-2 justify-center'>
-                                        <ChevronsUpDown className='w-3 h-3 text-white/40' /> Category Type
+                                <th className='px-6 py-5 font-bold text-xs uppercase tracking-wider text-center'>
+                                    <div className='flex items-center gap-2 cursor-pointer justify-center'>
+                                        <ChevronsUpDown className='w-3 h-3' /> Subcategories
                                     </div>
                                 </th>
                                 <th className='px-6 py-6 font-black text-[10px] uppercase tracking-[0.2em] border-r border-white/10 text-center'>
@@ -101,14 +103,20 @@ const CategoriesList = ({ categories, onDeleteCategory, onEditCategory, onToggle
                         </thead>
                         <tbody className='divide-y divide-gray-100'>
                             {filtered.map((cat, idx) => (
-                                <tr key={cat.id} className={`${idx % 2 === 1 ? 'bg-gray-50/50' : 'bg-white'} hover:bg-homefix-primary/5 transition-colors group`}>
-                                    <td className='px-6 py-5 border-r border-gray-100'>
-                                        <span className='text-xs text-homefix-text font-bold'>{cat.name}</span>
+                                <tr key={cat.id} className={`${idx % 2 === 1 ? 'bg-homefix-bg/30' : 'bg-white'} hover:bg-homefix-primary/5 transition-colors group`}>
+                                    <td className='px-6 py-5 text-sm text-homefix-text font-bold'>{cat.name}</td>
+                                    <td className='px-6 py-5 text-center'>
+                                        <div className='flex justify-center items-center gap-2'>
+                                            <span 
+                                                className='w-6 h-6 rounded-full border-2 border-white shadow-sm' 
+                                                style={{ backgroundColor: cat.color || '#1E3A8A' }}
+                                            ></span>
+                                            <span className='text-xs text-gray-400'>{cat.color || '#1E3A8A'}</span>
+                                        </div>
                                     </td>
-                                    <td className='px-6 py-5 text-[11px] text-gray-500 text-center border-r border-gray-100'>{cat.description || '-'}</td>
-                                    <td className='px-6 py-5 text-center border-r border-gray-100'>
-                                        <span className='px-3 py-1 bg-homefix-bg text-homefix-primary text-[9px] font-black uppercase tracking-widest rounded-lg border border-homefix-border'>
-                                            Programing
+                                    <td className='px-6 py-5 text-sm text-center'>
+                                        <span className='px-3 py-1 bg-homefix-bg text-homefix-primary text-[10px] font-bold uppercase tracking-widest rounded-lg border border-homefix-border'>
+                                            {getCategorySubCount(cat.id)} Subcategories
                                         </span>
                                     </td>
                                     <td className='px-6 py-5 text-center border-r border-gray-100'>
