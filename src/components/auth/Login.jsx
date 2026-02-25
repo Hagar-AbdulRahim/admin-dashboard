@@ -35,12 +35,32 @@ const Login = ({ onLogin }) => {
             return;
         }
 
-        // --- INTEGRATION DISABLED: BYPASS FOR EASY LOGIN ---
-        console.log("Bypassing API for easy login...");
-        setTimeout(() => {
-            onLogin(email.split('@')[0] || 'Admin');
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'ngrok-skip-browser-warning': 'true'
+                },
+                body: JSON.stringify({ email, password }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                // Assuming the API returns user info or we just use a default role for now
+                const displayName = data.user?.firstName || email.split('@')[0] || 'Admin';
+                onLogin(displayName);
+            } else {
+                setError(data.message || 'Login failed. Please check your credentials.');
+            }
+        } catch (err) {
+            console.error('Login error:', err);
+            setError('Unable to connect to the server. Please try again later.');
+        } finally {
             setLoading(false);
-        }, 500);
+        }
     };
 
     return (

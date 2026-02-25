@@ -13,8 +13,8 @@ import AddSubcategory from './components/categories/AddSubcategory';
 const BASE_URL = 'https://nonexponential-repulsively-kip.ngrok-free.dev';
 
 function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(true); // Changed to true for temporary testing
-  const [currentUser, setCurrentUser] = useState('Admin'); // Default user for testing
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
   const [currentView, setCurrentView] = useState('dashboard');
   const [editingUser, setEditingUser] = useState(null);
   const [editingCategory, setEditingCategory] = useState(null);
