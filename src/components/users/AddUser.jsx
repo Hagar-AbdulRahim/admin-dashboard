@@ -7,6 +7,7 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
   const [form, setForm] = useState({
     firstName: initialData?.firstName || '',
     lastName: initialData?.lastName || '',
+    fullName: initialData ? `${initialData.firstName} ${initialData.lastName}`.trim() : '',
     username: initialData?.username || '',
     email: initialData?.email || '',
     contactNumber: initialData?.contactNumber || '',
@@ -81,10 +82,16 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
                 type="text"
                 placeholder="Name"
                 className={inputClass('firstName')}
-                value={`${form.firstName} ${form.lastName}`.trim()}
+                value={form.fullName}
                 onChange={(e) => {
-                  const [first, ...rest] = e.target.value.split(' ');
-                  setForm({ ...form, firstName: first || '', lastName: rest.join(' ') || '' });
+                  const val = e.target.value;
+                  const [first, ...rest] = val.split(' ');
+                  setForm({
+                    ...form,
+                    fullName: val,
+                    firstName: first || '',
+                    lastName: rest.join(' ') || ''
+                  });
                   if (errors.firstName || errors.lastName) setErrors({ ...errors, firstName: '', lastName: '' });
                 }}
                 dir="ltr"

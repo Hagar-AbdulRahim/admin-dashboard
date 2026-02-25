@@ -95,9 +95,38 @@ function App() {
   };
 
   // User Handlers
-  const handleAddUser = (newUser) => {
-    setUsers([...users, { ...newUser, id: users.length + 1, status: newUser.status ?? true }]);
-    setCurrentView('users');
+  const handleAddUser = async (newUser) => {
+    try {
+      const response = await fetch(`${BASE_URL}/user/`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'ngrok-skip-browser-warning': 'true'
+        },
+        body: JSON.stringify({
+          firstname: newUser.firstName,
+          lastname: newUser.lastName,
+          email: newUser.email,
+          password: newUser.password,
+          account_type: newUser.role,
+          address: newUser.address,
+          contact_number: newUser.contactNumber,
+          cityOrCities: ["Cairo"] // Default or handle from UI if needed
+        })
+      });
+
+      const data = await response.json();
+      if (response.ok) {
+        fetchUsers(); // Refresh list from server
+        setCurrentView('users');
+      } else {
+        alert(data.msg || 'Failed to add user');
+      }
+    } catch (error) {
+      console.error('Error adding user:', error);
+      alert('Network error while adding user');
+    }
   };
 
   const handleEditUser = (updatedUser) => {
