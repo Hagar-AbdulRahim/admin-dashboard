@@ -163,7 +163,7 @@ function App() {
           id: c.category_id,
           name: c.name,
           color: c.color || '#1E3A8A',
-          status: c.status === 'active',
+          status: c.status,
           image: c.image || '',
           description: c.description || '',
         })));
@@ -338,9 +338,45 @@ function App() {
     showToast('Category deleted successfully');
   };
 
-  const handleToggleCategoryStatus = (id) => {
-    setCategories(prev => prev.map(c => c.id === id ? { ...c, status: !c.status } : c));
-    showToast('Category status updated');
+  const handleToggleCategoryStatus = async (category) => {
+    try {
+      const newStatus = category.status === "active" ? "in_active" : "active";
+
+      const response = await apiFetch(
+        `${BASE_URL}/category/${category.id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: category.name,
+            color: category.color,
+            status: newStatus,
+            image: category.image,
+            description: category.description
+          }),
+        },
+        handleUnauthorized
+      );
+
+      if (!response) return;
+
+      if (response.ok) {
+        setCategories(prev =>
+          prev.map(c =>
+            c.id === category.id ? { ...c, status: newStatus } : c
+          )
+        );
+
+        showToast("Category status updated");
+      } else {
+        const data = await response.json();
+        showToast(data.msg || "Failed to update category", "error");
+      }
+
+    } catch (error) {
+      console.error("Error toggling category status:", error);
+      showToast("Network error while updating category", "error");
+    }
   };
 
   // ------------------------------------------------------------------

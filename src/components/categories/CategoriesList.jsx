@@ -9,11 +9,12 @@ const CategoriesList = ({ categories, subcategories, onDeleteCategory, onEditCat
     const getCategorySubCount = (catId) => subcategories?.filter(s => s.categoryId === catId).length || 0;
 
     const filtered = categories.filter(cat => {
+        console.log(cat)
         const matchSearch = String(cat.name).toLowerCase().includes(searchTerm.toLowerCase()) ||
             String(cat.description || '').toLowerCase().includes(searchTerm.toLowerCase());
         const matchStatus = filterStatus === 'ALL' ||
-            (filterStatus === 'ACTIVE' && cat.status) ||
-            (filterStatus === 'INACTIVE' && !cat.status);
+            (filterStatus === 'ACTIVE' && cat.status === "active") ||
+            (filterStatus === 'INACTIVE' && cat.status === "in_active");
         return matchSearch && matchStatus;
     });
 
@@ -107,8 +108,8 @@ const CategoriesList = ({ categories, subcategories, onDeleteCategory, onEditCat
                                     <td className='px-6 py-5 text-sm text-homefix-text font-bold'>{cat.name}</td>
                                     <td className='px-6 py-5 text-center'>
                                         <div className='flex justify-center items-center gap-2'>
-                                            <span 
-                                                className='w-6 h-6 rounded-full border-2 border-white shadow-sm' 
+                                            <span
+                                                className='w-6 h-6 rounded-full border-2 border-white shadow-sm'
                                                 style={{ backgroundColor: cat.color || '#1E3A8A' }}
                                             ></span>
                                             <span className='text-xs text-gray-400'>{cat.color || '#1E3A8A'}</span>
@@ -122,10 +123,10 @@ const CategoriesList = ({ categories, subcategories, onDeleteCategory, onEditCat
                                     <td className='px-6 py-5 text-center border-r border-gray-100'>
                                         <div className="flex justify-center">
                                             <button
-                                                onClick={() => onToggleStatus(cat.id)}
-                                                className={`relative inline-flex h-5 w-10 items-center rounded-full transition-all duration-300 focus:outline-none ${cat.status ? 'bg-homefix-primary' : 'bg-gray-300'}`}
+                                                onClick={() => onToggleStatus(cat)}
+                                                className={`relative inline-flex h-5 w-10 items-center rounded-full transition-all duration-300 focus:outline-none  ${cat.status === "active" ? 'bg-homefix-primary' : 'bg-gray-300'}`}
                                             >
-                                                <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-sm transition-transform duration-300 ${cat.status ? 'translate-x-5.5' : 'translate-x-1'}`} />
+                                                <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-sm transition-transform duration-300 ${cat.status === "active" ? 'translate-x-5.5' : 'translate-x-1'}`} />
                                             </button>
                                         </div>
                                     </td>
