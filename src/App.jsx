@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Sidebar from './components/layout/Sidebar';
 import Header from './components/layout/Header';
 import Dashboard from './components/dashboard/Dashboard';
@@ -9,146 +9,73 @@ import CategoriesList from './components/categories/CategoriesList';
 import AddCategory from './components/categories/AddCategory';
 import SubcategoriesList from './components/categories/SubcategoriesList';
 import AddSubcategory from './components/categories/AddSubcategory';
-
 import ServicesList from './components/services/ServicesList';
 import AddService from './components/services/AddService';
-
 import Toast from './components/common/Toast';
 
 const BASE_URL = 'http://localhost:3000';
 
+// Centralized fetch helper — automatically handles 401 by calling onUnauthorized
+const apiFetch = async (url, options = {}, onUnauthorized) => {
+  const response = await fetch(url, {
+    credentials: 'include',
+    ...options,
+    headers: {
+      'ngrok-skip-browser-warning': 'true',
+      ...(options.headers || {}),
+    },
+  });
+
+  if (response.status === 401 && onUnauthorized) {
+    onUnauthorized();
+    return null;
+  }
+
+  return response;
+};
+
 function App() {
+  // isAuthChecking prevents the Login screen from flashing before the session check completes
+  const [isAuthChecking, setIsAuthChecking] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [currentView, setCurrentView] = useState('dashboard');
+
   const [editingUser, setEditingUser] = useState(null);
   const [editingCategory, setEditingCategory] = useState(null);
   const [editingSubcategory, setEditingSubcategory] = useState(null);
   const [editingService, setEditingService] = useState(null);
 
-  // Notification State
   const [toast, setToast] = useState(null);
-
-  const showToast = (message, type = 'success') => {
-    setToast({ message, type });
-  };
+  const showToast = (message, type = 'success') => setToast({ message, type });
 
   const [users, setUsers] = useState([]);
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
+  const [services, setServices] = useState([]); // FIX: was never declared
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  const fetchCategories = async () => {
-    try {
-      const response = await fetch(`${BASE_URL}/category`, {
-        credentials: 'include',
-        headers: { 'ngrok-skip-browser-warning': 'true' }
-      });
-      const data = await response.json();
-      if (data.data && Array.isArray(data.data)) {
-        const mapped = data.data.map(c => ({
-          id: c.category_id,
-          name: c.name,
-          color: c.color || '#1E3A8A',
-          status: c.status === 'active',
-          image: c.image || '',
-          description: c.description || ''
-        }));
-        setCategories(mapped);
-      }
-    } catch (error) {
-      console.error('Error fetching categories:', error);
-    }
-  };
-
-  const fetchSubcategories = async () => {
-    try {
-      const response = await fetch(`${BASE_URL}/subcategory`, {
-        credentials: 'include',
-        headers: { 'ngrok-skip-browser-warning': 'true' }
-      });
-      const data = await response.json();
-      if (data.data && Array.isArray(data.data)) {
-        const mapped = data.data.map(s => ({
-          id: s.sub_category_id,
-          categoryId: s.category_id,
-          name: s.name,
-          status: s.status === 'active',
-          description: s.description || ''
-        }));
-        setSubcategories(mapped);
-      }
-    } catch (error) {
-      console.error('Error fetching subcategories:', error);
-    }
-  };
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      fetchCategories();
-      fetchSubcategories();
-    }
-  }, [isAuthenticated]);
-
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const response = await fetch(`${BASE_URL}/auth/check`, {
-          credentials: 'include',
-          headers: { 'ngrok-skip-browser-warning': 'true' }
-        });
-        
-        if (response.ok) {
-          const data = await response.json();
-          if (data.id || data.user_id) {
-            setIsAuthenticated(true);
-            setCurrentUser(data.email || 'Admin');
-            localStorage.setItem('currentUser', data.email || 'Admin');
-          }
-        }
-      } catch (error) {
-        console.error('Auth check failed:', error);
-      }
-    };
-    
-    checkAuth();
+  // ------------------------------------------------------------------
+  // Auth helpers
+  // ------------------------------------------------------------------
+  const handleUnauthorized = useCallback(() => {
+    setIsAuthenticated(false);
+    setCurrentUser(null);
+    localStorage.removeItem('currentUser');
+    showToast('Your session expired. Please log in again.', 'error');
   }, []);
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      (async () => {
-        try {
-          const response = await fetch(`${BASE_URL}/user/`, {
-            credentials: 'include',
-          });
-
-          if (!response.ok) {
-            const text = await response.text();
-            console.error(`Fetch failed with status ${response.status}:`, text);
-            return;
-          }
-
-          const data = await response.json().then(data => Array.isArray(data.data) ? data.data : [data.data]);
-
-          if (Array.isArray(data)) {
-            const mappedUsers = data.map(u => ({
-              id: u.user_id,
-              firstName: u.first_name || '',
-              lastName: u.last_name || '',
-              email: u.email || '',
-              address: u.address || '',
-              account_type: u.account_type || 'user',
-              status: u.status !== undefined ? u.status : (u.isActive !== undefined ? u.isActive : true),
-              contact_number: u.contact_number || '-'
-            }));
-            setUsers(mappedUsers);
-          }
-        } catch (error) {
-          console.error('Error fetching users:', error);
-        }
-      })();
+  const handleLogout = async () => {
+    try {
+      await apiFetch(`${BASE_URL}/auth/logout`, { method: 'POST' });
+    } catch (error) {
+      console.error('Logout error:', error);
     }
-  }, [isAuthenticated]);
+    setIsAuthenticated(false);
+    setCurrentUser(null);
+    localStorage.removeItem('currentUser');
+    showToast('Logged out successfully');
+  };
 
   const handleLogin = (name) => {
     setCurrentUser(name);
@@ -157,29 +84,130 @@ function App() {
     showToast(`Welcome back, ${name}!`);
   };
 
-  const handleLogout = async () => {
-    try {
-      await fetch(`${BASE_URL}/auth/logout`, {
-        credentials: 'include',
-      });
-      showToast('Logged out successfully');
-    } catch (error) {
-      console.error('Logout error:', error);
-    }
-    setIsAuthenticated(false);
-    setCurrentUser(null);
-    localStorage.removeItem('currentUser');
-  };
+  // ------------------------------------------------------------------
+  // On mount: restore user name instantly from localStorage, then verify
+  // the session with the server so there is no login flash on refresh.
+  // ------------------------------------------------------------------
+  useEffect(() => {
+    const savedUser = localStorage.getItem('currentUser');
+    if (savedUser) setCurrentUser(savedUser); // restore name optimistically
 
+    const checkAuth = async () => {
+      try {
+        const response = await apiFetch(`${BASE_URL}/auth/check`);
+        if (response && response.ok) {
+          const data = await response.json();
+          if (data.id || data.user_id) {
+            const name = data.email || savedUser || 'Admin';
+            setCurrentUser(name);
+            localStorage.setItem('currentUser', name);
+            setIsAuthenticated(true);
+          } else {
+            // Server replied 200 but body doesn't look authenticated
+            handleUnauthorized();
+          }
+        } else {
+          // 401 or other error — not logged in
+          setIsAuthenticated(false);
+          localStorage.removeItem('currentUser');
+        }
+      } catch (error) {
+        // Network error — don't log the user out, keep whatever state we have
+        console.error('Auth check failed (network):', error);
+        // If we had a saved user, keep them logged in optimistically;
+        // the next real API call will catch a 401 if the session is truly gone.
+        if (savedUser) {
+          setIsAuthenticated(true);
+        }
+      } finally {
+        setIsAuthChecking(false);
+      }
+    };
+
+    checkAuth();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ------------------------------------------------------------------
+  // Data fetchers
+  // ------------------------------------------------------------------
+  const fetchUsers = useCallback(async () => {
+    try {
+      const response = await apiFetch(`${BASE_URL}/user/`, {}, handleUnauthorized);
+      if (!response || !response.ok) return;
+      const json = await response.json();
+      const data = Array.isArray(json.data) ? json.data : [json.data];
+
+      const mappedUsers = data.map(u => ({
+        id: u.id,
+        firstName: u.first_name || '',
+        lastName: u.last_name || '',
+        email: u.email || '',
+        address: u.address || '',
+        account_type: u.account_type || 'user',
+        status: u.status !== undefined ? u.status : (u.isActive !== undefined ? u.isActive : true),
+        contact_number: u.contact_number || '-',
+      }));
+      setUsers(mappedUsers);
+    } catch (error) {
+      console.error('Error fetching users:', error);
+    }
+  }, [handleUnauthorized]);
+
+  const fetchCategories = useCallback(async () => {
+    try {
+      const response = await apiFetch(`${BASE_URL}/category`, {}, handleUnauthorized);
+      if (!response || !response.ok) return;
+      const data = await response.json();
+      if (data.data && Array.isArray(data.data)) {
+        setCategories(data.data.map(c => ({
+          id: c.category_id,
+          name: c.name,
+          color: c.color || '#1E3A8A',
+          status: c.status === 'active',
+          image: c.image || '',
+          description: c.description || '',
+        })));
+      }
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+    }
+  }, [handleUnauthorized]);
+
+  const fetchSubcategories = useCallback(async () => {
+    try {
+      const response = await apiFetch(`${BASE_URL}/subcategory`, {}, handleUnauthorized);
+      if (!response || !response.ok) return;
+      const data = await response.json();
+      if (data.data && Array.isArray(data.data)) {
+        setSubcategories(data.data.map(s => ({
+          id: s.sub_category_id,
+          categoryId: s.category_id,
+          name: s.name,
+          status: s.status === 'active',
+          description: s.description || '',
+        })));
+      }
+    } catch (error) {
+      console.error('Error fetching subcategories:', error);
+    }
+  }, [handleUnauthorized]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchUsers();
+      fetchCategories();
+      fetchSubcategories();
+    }
+  }, [isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ------------------------------------------------------------------
+  // User handlers
+  // ------------------------------------------------------------------
   const handleAddUser = async (newUser) => {
     try {
-      const response = await fetch(`${BASE_URL}/user/`, {
+      const response = await apiFetch(`${BASE_URL}/user/`, {
         method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          'ngrok-skip-browser-warning': 'true'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           firstname: newUser.firstName,
           lastname: newUser.lastName,
@@ -187,44 +215,15 @@ function App() {
           password: newUser.password,
           account_type: newUser.account_type,
           address: newUser.address,
-          contact_number: newUser.contact_number,
-          cityOrCities: ["Cairo"]
-        })
-      });
+          contact_number: newUser.contactNumber,
+          cityOrCities: ['Cairo'],
+        }),
+      }, handleUnauthorized);
 
+      if (!response) return;
       const data = await response.json();
       if (response.ok) {
-        (async () => {
-          try {
-            const response = await fetch(`${BASE_URL}/user/`, {
-              credentials: 'include',
-            });
-
-            if (!response.ok) {
-              const text = await response.text();
-              console.error(`Fetch failed with status ${response.status}:`, text);
-              return;
-            }
-
-            const data = await response.json().then(data => data.data);
-
-            if (Array.isArray(data)) {
-              const mappedUsers = data.map(u => ({
-                id: u.user_id,
-                firstName: u.first_name || '',
-                lastName: u.last_name || '',
-                email: u.email || '',
-                address: u.address || '',
-                account_type: u.account_type || 'user',
-                status: u.status !== undefined ? u.status : (u.isActive !== undefined ? u.isActive : true),
-                contact_number: u.contact_number || '-'
-              }));
-              setUsers(mappedUsers);
-            }
-          } catch (error) {
-            console.error('Error fetching users:', error);
-          }
-        })();
+        await fetchUsers(); // FIX: reuse shared fetch instead of duplicating
         setCurrentView('users');
         showToast('User added successfully');
       } else {
@@ -236,122 +235,191 @@ function App() {
     }
   };
 
+  const handleEditUser = async (updatedUser) => {
+    try {
+      console.log(updatedUser)
+      const response = await apiFetch(`${BASE_URL}/user/${updatedUser.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedUser),
+      }, handleUnauthorized);
+
+      if (!response) return;
+      if (response.ok) {
+        setUsers(prev => prev.map(u => u.id === updatedUser.id ? { ...u, ...updatedUser } : u));
+        setEditingUser(null);
+        setCurrentView('users');
+        showToast('User updated successfully');
+      } else {
+        const data = await response.json();
+        showToast(data.msg || 'Failed to update user', 'error');
+      }
+    } catch (error) {
+      console.error('Error updating user:', error);
+      showToast('Network error while updating user', 'error');
+    }
+  };
+
   const handleToggleUserStatus = (id) => {
-    setUsers(users.map(u => u.id === id ? { ...u, status: !u.status } : u));
+    setUsers(prev => prev.map(u => u.id === id ? { ...u, status: !u.status } : u));
     showToast('User status updated');
   };
 
-  const handleEditUser = (updatedUser) => {
-    setUsers(users.map(u => u.id === updatedUser.id ? { ...u, ...updatedUser } : u));
-    setEditingUser(null);
-    setCurrentView('users');
-    showToast('User updated successfully');
-  };
-
   const handleDeleteUser = (id) => {
-    setUsers(users.filter(u => u.id !== id));
+    setUsers(prev => prev.filter(u => u.id !== id));
     showToast('User deleted successfully');
   };
 
+  // ------------------------------------------------------------------
+  // Category handlers
+  // ------------------------------------------------------------------
   const handleAddCategory = async (newCat) => {
     try {
-      const response = await fetch(`${BASE_URL}/category`, {
+      const response = await apiFetch(`${BASE_URL}/category`, {
         method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          'ngrok-skip-browser-warning': 'true'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: newCat.name,
           color: newCat.color || '#1E3A8A',
           status: newCat.status ? 'active' : 'in_active',
           image: newCat.image || '',
-          description: newCat.description || ''
-        })
-      });
+          description: newCat.description || '',
+        }),
+      }, handleUnauthorized);
 
+      if (!response) return;
       const data = await response.json();
       if (response.ok) {
-        fetchCategories();
+        await fetchCategories();
         setCurrentView('categories');
+        showToast('Category added successfully');
       } else {
-        alert(data.msg || 'Failed to add category');
+        showToast(data.msg || 'Failed to add category', 'error');
       }
     } catch (error) {
       console.error('Error adding category:', error);
-      alert('Network error while adding category');
+      showToast('Network error while adding category', 'error');
+    }
+  };
+
+  // FIX: was never defined — caused crash when editing a category
+  const handleEditCategory = async (updatedCat) => {
+    try {
+      const response = await apiFetch(`${BASE_URL}/category/${updatedCat.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: updatedCat.name,
+          color: updatedCat.color || '#1E3A8A',
+          status: updatedCat.status ? 'active' : 'in_active',
+          image: updatedCat.image || '',
+          description: updatedCat.description || '',
+        }),
+      }, handleUnauthorized);
+
+      if (!response) return;
+      if (response.ok) {
+        await fetchCategories();
+        setEditingCategory(null);
+        setCurrentView('categories');
+        showToast('Category updated successfully');
+      } else {
+        const data = await response.json();
+        showToast(data.msg || 'Failed to update category', 'error');
+      }
+    } catch (error) {
+      console.error('Error updating category:', error);
+      showToast('Network error while updating category', 'error');
     }
   };
 
   const handleDeleteCategory = (id) => {
-    setCategories(categories.filter(c => c.id !== id));
+    setCategories(prev => prev.filter(c => c.id !== id));
     showToast('Category deleted successfully');
   };
 
   const handleToggleCategoryStatus = (id) => {
-    setCategories(categories.map(c => c.id === id ? { ...c, status: !c.status } : c));
+    setCategories(prev => prev.map(c => c.id === id ? { ...c, status: !c.status } : c));
     showToast('Category status updated');
   };
 
-  // Subcategory Handlers
+  // ------------------------------------------------------------------
+  // Subcategory handlers
+  // ------------------------------------------------------------------
   const handleAddSubcategory = (newSub) => {
-    if (editingSubcategory) {
-      setSubcategories(subcategories.map(s => s.id === editingSubcategory.id ? { ...s, ...newSub } : s));
-      setEditingSubcategory(null);
-      showToast('Subcategory updated successfully');
-    } else {
-      setSubcategories([...subcategories, { ...newSub, id: Date.now() }]);
-      showToast('Subcategory added successfully');
-    }
+    setSubcategories(prev => [...prev, { ...newSub, id: Date.now() }]);
+    showToast('Subcategory added successfully');
+    setCurrentView('subcategories');
+  };
+
+  // FIX: was never defined — caused crash when editing a subcategory
+  const handleEditSubcategory = (updatedSub) => {
+    setSubcategories(prev => prev.map(s => s.id === editingSubcategory.id ? { ...s, ...updatedSub } : s));
+    setEditingSubcategory(null);
+    setCurrentView('subcategories');
+    showToast('Subcategory updated successfully');
   };
 
   const handleDeleteSubcategory = (id) => {
-    setSubcategories(subcategories.filter(s => s.id !== id));
+    setSubcategories(prev => prev.filter(s => s.id !== id));
     showToast('Subcategory deleted successfully');
   };
 
   const handleToggleSubStatus = (id) => {
-    setSubcategories(subcategories.map(s => s.id === id ? { ...s, status: !s.status } : s));
+    setSubcategories(prev => prev.map(s => s.id === id ? { ...s, status: !s.status } : s));
     showToast('Subcategory status updated');
   };
 
-  // Service Handlers
+  // ------------------------------------------------------------------
+  // Service handlers — FIX: services state was never declared above
+  // ------------------------------------------------------------------
   const handleAddService = (newService) => {
-    if (editingService) {
-      setServices(services.map(s => s.id === editingService.id ? { ...s, ...newService } : s));
-      setEditingService(null);
-      showToast('Service updated successfully');
-    } else {
-      setServices([...services, { ...newService, id: Date.now() }]);
-      showToast('Service added successfully');
-    }
+    setServices(prev => [...prev, { ...newService, id: Date.now() }]);
+    showToast('Service added successfully');
     setCurrentView('services');
   };
 
+  const handleEditService = (updatedService) => {
+    setServices(prev => prev.map(s => s.id === editingService.id ? { ...s, ...updatedService } : s));
+    setEditingService(null);
+    setCurrentView('services');
+    showToast('Service updated successfully');
+  };
+
   const handleDeleteService = (id) => {
-    setServices(services.filter(s => s.id !== id));
+    setServices(prev => prev.filter(s => s.id !== id));
     showToast('Service deleted successfully');
   };
 
   const handleToggleServiceStatus = (id) => {
-    setServices(services.map(s => s.id === id ? { ...s, status: !s.status } : s));
+    setServices(prev => prev.map(s => s.id === id ? { ...s, status: !s.status } : s));
     showToast('Service status updated');
   };
+
+  // ------------------------------------------------------------------
+  // Render
+  // ------------------------------------------------------------------
+
+  // FIX: Show a blank/loading screen while checking auth to prevent Login flash
+  if (isAuthChecking) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-homefix-bg">
+        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-500" />
+      </div>
+    );
+  }
 
   if (!isAuthenticated) return <Login onLogin={handleLogin} />;
 
   return (
     <div className='flex h-screen bg-homefix-bg text-homefix-text font-sans relative overflow-hidden' dir='ltr'>
-      {/* Mobile Sidebar Overlay */}
       {isSidebarOpen && (
         <div
           className='fixed inset-0 bg-black/50 z-20 lg:hidden'
           onClick={() => setIsSidebarOpen(false)}
-        ></div>
+        />
       )}
 
-      {/* Sidebar - Desktop & Mobile Drawer */}
       <div className={`fixed inset-y-0 left-0 transform ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:relative lg:translate-x-0 transition-transform duration-300 ease-in-out z-30 h-full`}>
         <Sidebar
           currentView={currentView}
@@ -361,7 +429,7 @@ function App() {
             setEditingSubcategory(null);
             setEditingService(null);
             setCurrentView(view);
-            setIsSidebarOpen(false); // Close sidebar on mobile after clicking
+            setIsSidebarOpen(false);
           }}
           userName={currentUser}
           onLogout={handleLogout}
@@ -379,18 +447,40 @@ function App() {
 
         <main className='flex-1 overflow-y-auto px-4 py-6 lg:px-8 lg:py-8 scroll-smooth'>
           <div className='max-w-[1400px] mx-auto'>
-            {currentView === 'dashboard' && <Dashboard users={users} categories={categories} subcategories={subcategories} />}
+
+            {currentView === 'dashboard' && (
+              <Dashboard users={users} categories={categories} subcategories={subcategories} />
+            )}
 
             {currentView === 'users' && (
-              <UsersList users={users} onDeleteUser={handleDeleteUser} onEditUser={(u) => { setEditingUser(u); setCurrentView('add-user'); }} onToggleStatus={handleToggleUserStatus} setCurrentView={setCurrentView} setUsers={setUsers} />
+              <UsersList
+                users={users}
+                onDeleteUser={handleDeleteUser}
+                onEditUser={(u) => { setEditingUser(u); setCurrentView('add-user'); }}
+                onToggleStatus={handleToggleUserStatus}
+                setCurrentView={setCurrentView}
+                setUsers={setUsers}
+              />
             )}
 
             {currentView === 'add-user' && (
-              <AddUser onAddUser={editingUser ? handleEditUser : handleAddUser} setCurrentView={setCurrentView} initialData={editingUser} />
+              <AddUser
+                onAddUser={editingUser ? handleEditUser : handleAddUser}
+                setCurrentView={setCurrentView}
+                initialData={editingUser}
+              />
             )}
 
             {currentView === 'categories' && (
-              <CategoriesList categories={categories} subcategories={subcategories} onDeleteCategory={handleDeleteCategory} onEditCategory={(c) => { setEditingCategory(c); setCurrentView('add-category'); }} onToggleStatus={handleToggleCategoryStatus} setCurrentView={setCurrentView} setCategories={setCategories} />
+              <CategoriesList
+                categories={categories}
+                subcategories={subcategories}
+                onDeleteCategory={handleDeleteCategory}
+                onEditCategory={(c) => { setEditingCategory(c); setCurrentView('add-category'); }}
+                onToggleStatus={handleToggleCategoryStatus}
+                setCurrentView={setCurrentView}
+                setCategories={setCategories}
+              />
             )}
 
             {currentView === 'add-category' && (
@@ -403,7 +493,15 @@ function App() {
             )}
 
             {currentView === 'subcategories' && (
-              <SubcategoriesList subcategories={subcategories} categories={categories} onDeleteSubcategory={handleDeleteSubcategory} onEditSubcategory={(s) => { setEditingSubcategory(s); setCurrentView('add-subcategory'); }} onToggleStatus={handleToggleSubStatus} setCurrentView={setCurrentView} setSubcategories={setSubcategories} />
+              <SubcategoriesList
+                subcategories={subcategories}
+                categories={categories}
+                onDeleteSubcategory={handleDeleteSubcategory}
+                onEditSubcategory={(s) => { setEditingSubcategory(s); setCurrentView('add-subcategory'); }}
+                onToggleStatus={handleToggleSubStatus}
+                setCurrentView={setCurrentView}
+                setSubcategories={setSubcategories}
+              />
             )}
 
             {currentView === 'add-subcategory' && (
@@ -417,15 +515,31 @@ function App() {
             )}
 
             {currentView === 'services' && (
-              <ServicesList services={services} categories={categories} subcategories={subcategories} onDeleteService={handleDeleteService} onEditService={(s) => { setEditingService(s); setCurrentView('add-service'); }} onToggleStatus={handleToggleServiceStatus} setCurrentView={setCurrentView} />
+              <ServicesList
+                services={services}
+                categories={categories}
+                subcategories={subcategories}
+                onDeleteService={handleDeleteService}
+                onEditService={(s) => { setEditingService(s); setCurrentView('add-service'); }}
+                onToggleStatus={handleToggleServiceStatus}
+                setCurrentView={setCurrentView}
+              />
             )}
 
             {currentView === 'add-service' && (
-              <AddService onAddService={handleAddService} categories={categories} subcategories={subcategories} initialData={editingService} setCurrentView={setCurrentView} />
+              <AddService
+                onAddService={editingService ? handleEditService : handleAddService}
+                categories={categories}
+                subcategories={subcategories}
+                initialData={editingService}
+                setCurrentView={setCurrentView}
+              />
             )}
+
           </div>
         </main>
       </div>
+
       {toast && (
         <Toast
           message={toast.message}

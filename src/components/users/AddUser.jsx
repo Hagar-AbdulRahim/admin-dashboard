@@ -7,8 +7,6 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
   const [form, setForm] = useState({
     firstName: initialData?.firstName || '',
     lastName: initialData?.lastName || '',
-    fullName: initialData ? `${initialData.firstName} ${initialData.lastName}`.trim() : '',
-    username: initialData?.username || '',
     email: initialData?.email || '',
     contactNumber: initialData?.contactNumber || '',
     password: '',
@@ -25,7 +23,6 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
     const newErrors = {};
     if (!form.firstName.trim()) newErrors.firstName = 'First name is required';
     if (!form.lastName.trim()) newErrors.lastName = 'Last name is required';
-    if (!form.username.trim()) newErrors.username = 'Username is required';
     if (!form.email.trim()) {
       newErrors.email = 'Email is required';
     } else if (!/\S+@\S+\.\S+/.test(form.email)) {
@@ -47,7 +44,8 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (validateForm()) {
-      onAddUser(form);
+      console.log(initialData)
+      onAddUser(isEdit ? { ...form, id: initialData.id } : form);
     }
   };
 
@@ -76,44 +74,37 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
           <div className='grid grid-cols-1 md:grid-cols-3 gap-8'>
             <div className='space-y-1'>
               <label className={labelClass}>
-                Name <span className='text-homefix-alert'>*</span>
+                First Name <span className='text-homefix-alert'>*</span>
               </label>
               <input
                 type="text"
-                placeholder="Full Name"
+                placeholder="First Name"
                 className={inputClass('firstName')}
-                value={form.fullName}
+                value={form.firstName}
                 onChange={(e) => {
-                  const val = e.target.value;
-                  const [first, ...rest] = val.split(' ');
-                  setForm({
-                    ...form,
-                    fullName: val,
-                    firstName: first || '',
-                    lastName: rest.join(' ') || ''
-                  });
-                  if (errors.firstName || errors.lastName) setErrors({ ...errors, firstName: '', lastName: '' });
+                  setForm({ ...form, firstName: e.target.value });
+                  if (errors.firstName) setErrors({ ...errors, firstName: '' });
                 }}
                 dir="ltr"
               />
-              {(errors.firstName || errors.lastName) && <p className="text-homefix-alert text-[10px] font-bold mt-1 uppercase">{errors.firstName || errors.lastName}</p>}
+              {errors.firstName && <p className="text-homefix-alert text-[10px] font-bold mt-1 uppercase">{errors.firstName}</p>}
             </div>
             <div className='space-y-1'>
               <label className={labelClass}>
-                Username <span className='text-homefix-alert'>*</span>
+                Last Name <span className='text-homefix-alert'>*</span>
               </label>
               <input
                 type="text"
-                placeholder="Username"
-                className={inputClass('username')}
-                value={form.username}
+                placeholder="Last Name"
+                className={inputClass('lastName')}
+                value={form.lastName}
                 onChange={(e) => {
-                  setForm({ ...form, username: e.target.value });
-                  if (errors.username) setErrors({ ...errors, username: '' });
+                  setForm({ ...form, lastName: e.target.value });
+                  if (errors.lastName) setErrors({ ...errors, lastName: '' });
                 }}
                 dir="ltr"
               />
-              {errors.username && <p className="text-homefix-alert text-[10px] font-bold mt-1 uppercase">{errors.username}</p>}
+              {errors.lastName && <p className="text-homefix-alert text-[10px] font-bold mt-1 uppercase">{errors.lastName}</p>}
             </div>
             <div className='space-y-1'>
               <label className={labelClass}>
@@ -126,7 +117,7 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
                 dir="ltr"
               >
                 <option value="admin">Admin</option>
-                <option value="user admin">User Admin</option>
+                <option value="admin_user">Admin User</option>
               </select>
             </div>
           </div>

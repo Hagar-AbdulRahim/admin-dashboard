@@ -7,6 +7,7 @@ const UsersList = ({ users, onDeleteUser, onEditUser, setCurrentView }) => {
   const [bulkAction, setBulkAction] = useState('');
 
   const filtered = users.filter(user => {
+    console.log(user)
     const fullName = `${user.firstName || ''} ${user.lastName || ''}`.toLowerCase();
     const matchSearch =
       fullName.includes(searchTerm.toLowerCase()) ||
