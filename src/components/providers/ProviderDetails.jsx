@@ -109,7 +109,7 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
         <div className='animate-in fade-in slide-in-from-bottom-4 duration-500 mt-12'>
             <div className='flex items-center justify-between mb-8'>
                 <div className='flex items-center gap-4'>
-                    <h3 className="text-2xl font-black text-homefix-primary italic tracking-tight">Requested Services</h3>
+                    <h3 className="text-xl font-black text-homefix-primary italic tracking-tight">Requested Services</h3>
                     <div className='p-2.5 bg-white border border-homefix-border rounded-xl shadow-sm cursor-pointer hover:bg-gray-50 group transition-all'>
                         <Filter className='w-5 h-5 text-homefix-primary group-hover:scale-110 transition-transform' />
                     </div>
@@ -133,7 +133,7 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
                                         onClick={() => handleActionAll('approve')}
                                         className="w-full flex items-center gap-3 px-4 py-3 text-[10px] font-black uppercase tracking-widest text-homefix-primary hover:bg-blue-50 transition-colors text-left rounded-xl"
                                     >
-                                        <CheckCircle className="w-4 h-4 text-green-500" />
+                                        <CheckCircle className="w-4 h-4 text-homefix-primary" />
                                         Accept All
                                     </button>
                                     <button
@@ -152,9 +152,9 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
 
             <div className="space-y-10">
                 {(provider.services || []).map((service, idx) => (
-                    <div key={idx} className="bg-white border border-homefix-border rounded-[2.5rem] p-12 shadow-premium space-y-12 group transition-all duration-500 hover:border-homefix-primary/10">
+                    <div key={idx} className="bg-white border border-homefix-border rounded-[1.5rem] p-8 shadow-premium space-y-10 group transition-all duration-500 hover:border-homefix-primary/10">
                         {/* Grid structure: 2 Columns, 3 Rows for key details + Description full width */}
-                        <div className='grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6'>
+                        <div className='grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6'>
                             <TableCol label="Category" value={service.category} />
                             <TableCol label="Sub category" value={service.subcategory} />
 
@@ -238,14 +238,14 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
             {/* Modal Overlay */}
             {modalConfig.isOpen && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 sm:p-0">
-                    <div className="absolute inset-0 bg-homefix-primary-dark/80 backdrop-blur-md animate-in fade-in duration-300" onClick={closeModal}></div>
-                    <div className="relative bg-white w-full max-w-[480px] rounded-[3rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 border border-white/20">
-                        <div className="p-10 sm:p-12 space-y-10">
-                            <div className="text-center space-y-6">
-                                <div className={`w-20 h-20 mx-auto rounded-[2rem] flex items-center justify-center shadow-lg ${modalConfig.type === 'danger' ? 'bg-red-50 text-red-500 shadow-red-100' : 'bg-blue-50 text-homefix-primary shadow-blue-100'}`}>
-                                    <AlertTriangle className="w-10 h-10" />
+                    <div className="absolute inset-0 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300" onClick={closeModal}></div>
+                    <div className="relative bg-white w-full max-w-[420px] rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 border border-white/20">
+                        <div className="p-8 sm:p-10 space-y-8">
+                            <div className="text-center space-y-5">
+                                <div className={`w-16 h-16 mx-auto rounded-[1.5rem] flex items-center justify-center shadow-lg ${modalConfig.type === 'danger' ? 'bg-red-50 text-red-500 shadow-red-100' : 'bg-blue-50 text-homefix-primary shadow-blue-100'}`}>
+                                    <AlertTriangle className="w-8 h-8" />
                                 </div>
-                                <h3 className="text-3xl font-black text-homefix-primary italic tracking-tight capitalize">{modalConfig.title}</h3>
+                                <h3 className="text-xl font-black text-homefix-primary italic tracking-tight capitalize">{modalConfig.title}</h3>
                                 <p className="text-sm text-gray-500 leading-relaxed font-bold px-4">
                                     {modalConfig.message}
                                 </p>
@@ -309,29 +309,23 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
             )}
 
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mt-6">
-                <div className="bg-white border border-homefix-border rounded-[3rem] p-12 shadow-premium group hover:border-homefix-primary/20 transition-all">
-                    <h3 className="text-2xl font-black text-homefix-primary italic tracking-tight border-b-2 border-gray-50 pb-6 mb-10 flex items-center gap-4">
-                        <div className='w-3 h-3 bg-homefix-primary rounded-full shadow-lg shadow-homefix-primary/40 animate-pulse'></div>
-                        Provider Registration Info
+            <div className="mt-6">
+                <div className="bg-white border border-homefix-border rounded-[2rem] p-8 shadow-premium group hover:border-homefix-primary/20 transition-all">
+                    <h3 className="text-xl font-black text-homefix-primary italic tracking-tight border-b-2 border-gray-50 pb-4 mb-8 flex items-center gap-4">
+                        <div className='w-2.5 h-2.5 bg-homefix-primary rounded-full shadow-lg shadow-homefix-primary/40 animate-pulse'></div>
+                        Provider account details
                     </h3>
-                    <div className="space-y-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-8">
                         <FigmaInfoSide label="Name" value={provider.name} />
-                        <FigmaInfoSide label="Contact Number" value={provider.contactNumber} />
-                        <FigmaInfoSide label="Email Address" value={provider.email} />
-                        <FigmaInfoSide label="Physical Address" value={provider.address} />
-                    </div>
-                </div>
-
-                <div className="bg-white border border-homefix-border rounded-[3rem] p-12 shadow-premium group hover:border-homefix-primary/20 transition-all">
-                    <h3 className="text-2xl font-black text-homefix-primary italic tracking-tight border-b-2 border-gray-50 pb-6 mb-10 flex items-center gap-4">
-                        <div className='w-3 h-3 bg-homefix-accent rounded-full shadow-lg shadow-homefix-accent/40 animate-pulse'></div>
-                        Account Profile Discovery
-                    </h3>
-                    <div className="space-y-8">
                         <FigmaInfoSide label="Profile Image" value={provider.profileImage ? "Available (Verified)" : "Standard User Icon"} />
+
+                        <FigmaInfoSide label="Contact Number" value={provider.contactNumber} />
                         <FigmaInfoSide label="Joining Date" value={provider.joiningDate} />
+
+                        <FigmaInfoSide label="Email Address" value={provider.email} />
                         <FigmaInfoSide label="Service Area" value={provider.serviceAreas?.join(', ') || 'Metropolitan Cairo'} />
+
+                        <FigmaInfoSide label="Physical Address" value={provider.address} />
                         <FigmaInfoSide label="Current Status" value={
                             <span className={`px-5 py-2 rounded-xl text-[10px] font-black uppercase shadow-sm border-2 ${provider.status === 'Active' ? 'bg-green-50 text-green-700 border-green-200' :
                                 provider.status === 'Rejected' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-yellow-50 text-yellow-700 border-yellow-200'

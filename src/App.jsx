@@ -16,7 +16,7 @@ import PendingProvidersList from './components/providers/PendingProvidersList';
 import ProviderDetails from './components/providers/ProviderDetails';
 import Toast from './components/common/Toast';
 
-const BASE_URL = 'http://localhost:3000';
+const BASE_URL = '/api';
 
 // Centralized fetch helper — automatically handles 401 by calling onUnauthorized
 const apiFetch = async (url, options = {}, onUnauthorized) => {
