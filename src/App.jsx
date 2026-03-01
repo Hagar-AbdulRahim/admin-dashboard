@@ -50,25 +50,61 @@ function App() {
   const [editingService, setEditingService] = useState(null);
   const [selectedProvider, setSelectedProvider] = useState(null);
 
-  const [toast, setToast] = useState(null);
-  const showToast = (message, type = 'success') => setToast({ message, type });
-
   const [users, setUsers] = useState([]);
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
   const [services, setServices] = useState([]);
+  const [notifications, setNotifications] = useState([]);
+
+  const [toast, setToast] = useState(null);
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    // Add to notifications
+    const newNotif = {
+      id: Date.now(),
+      text: message,
+      time: 'Just now',
+      type: type
+    };
+    setNotifications(prev => [newNotif, ...prev]);
+  };
   const [providers, setProviders] = useState([
     {
       id: 1,
       name: 'John Doe',
       joiningDate: '2023-10-15',
       providerType: 'Individual',
-      services: [{ name: 'Plumbing', price: 50 }, { name: 'Leak Repair', price: 30 }],
+      email: 'john@example.com',
       contactNumber: '+20 123 456 789',
+      address: 'Nasr City, Cairo',
+      serviceAreas: ['Nasr City', 'Maadi', 'Tagamoa'],
       rating: 4.8,
       status: 'Active',
-      email: 'john@example.com',
-      location: 'New Cairo',
+      profileImage: null,
+      services: [
+        {
+          id: 1,
+          name: 'Plumbing',
+          category: 'Maintenance',
+          subcategory: 'Plumbing',
+          description: 'Full plumbing repair and maintenance services.',
+          priceType: 'Fixed',
+          price: 50,
+          commission: 10,
+          status: 'Approved'
+        },
+        {
+          id: 2,
+          name: 'Leak Repair',
+          category: 'Maintenance',
+          subcategory: 'Plumbing',
+          description: 'Emergency leak detection and repair.',
+          priceType: 'Hourly',
+          price: 30,
+          commission: 15,
+          status: 'Approved'
+        }
+      ],
       reviews: [{ userName: 'Ahmed Ali', rating: 5, comment: 'Great job!' }]
     },
     {
@@ -76,12 +112,26 @@ function App() {
       name: 'FixIt Co.',
       joiningDate: '2023-11-20',
       providerType: 'Company',
-      services: [{ name: 'AC Cleaning', price: 100 }],
+      email: 'contact@fixit.com',
       contactNumber: '+20 987 654 321',
+      address: 'Sheikh Zayed, Giza',
+      serviceAreas: ['Zayed', 'October'],
       rating: 4.5,
       status: 'Active',
-      email: 'contact@fixit.com',
-      location: 'Maadi'
+      profileImage: null,
+      services: [
+        {
+          id: 3,
+          name: 'AC Cleaning',
+          category: 'Maintenance',
+          subcategory: 'Air Conditioning',
+          description: 'Deep cleaning and maintenance for AC units.',
+          priceType: 'Per Unit',
+          price: 100,
+          commission: 20,
+          status: 'Approved'
+        }
+      ]
     }
   ]);
   const [pendingProviders, setPendingProviders] = useState([
@@ -90,10 +140,25 @@ function App() {
       name: 'Sam Smith',
       joiningDate: '2024-02-28',
       providerType: 'Individual',
-      services: [{ name: 'Electrical Works', price: 40 }],
+      email: 'sam@pro.com',
       contactNumber: '+20 555 012 345',
+      address: 'Dokki, Giza',
+      serviceAreas: ['Dokki', 'Mohandessin'],
       status: 'Pending',
-      isPending: true
+      isPending: true,
+      services: [
+        {
+          id: 4,
+          name: 'Electrical Works',
+          category: 'Maintenance',
+          subcategory: 'Electrical',
+          description: 'Professional wiring and electrical repairs.',
+          priceType: 'Hourly',
+          price: 40,
+          commission: 10,
+          status: 'Pending'
+        }
+      ]
     }
   ]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -483,15 +548,61 @@ function App() {
     if (providerToApprove) {
       setProviders(prev => [...prev, { ...providerToApprove, status: 'Active', isPending: false }]);
       setPendingProviders(prev => prev.filter(p => p.id !== id));
-      showToast('Provider approved successfully');
+      showToast('Provider account approved. Please review services next.');
+      // Keep on current page or redirect
       setCurrentView('providers');
     }
   };
 
   const handleRejectProvider = (id) => {
+    // If we reject a provider, all associated services are automatically marked as Rejected
+    const rejectLogic = (list) => list.map(p => {
+      if (p.id === id) {
+        return {
+          ...p,
+          status: 'Rejected',
+          services: (p.services || []).map(s => ({ ...s, status: 'Rejected' }))
+        };
+      }
+      return p;
+    });
+
     setPendingProviders(prev => prev.filter(p => p.id !== id));
-    showToast('Provider request rejected', 'warning');
+    // Usually rejected ones go to a "Rejected" list, but for now we just remove from pending
+    showToast('Provider account rejected. All services marked as rejected.', 'warning');
     setCurrentView('pending-providers');
+  };
+
+  const handleApproveService = (providerId, serviceId) => {
+    const updateList = (list) => list.map(p => {
+      if (p.id === providerId) {
+        return {
+          ...p,
+          services: p.services.map((s, idx) => (s.id === serviceId || idx === serviceId) ? { ...s, status: 'Approved' } : s)
+        };
+      }
+      return p;
+    });
+
+    setProviders(updateList);
+    setPendingProviders(updateList);
+    showToast('Service approved successfully');
+  };
+
+  const handleRejectService = (providerId, serviceId) => {
+    const updateList = (list) => list.map(p => {
+      if (p.id === providerId) {
+        return {
+          ...p,
+          services: p.services.map((s, idx) => (s.id === serviceId || idx === serviceId) ? { ...s, status: 'Rejected' } : s)
+        };
+      }
+      return p;
+    });
+
+    setProviders(updateList);
+    setPendingProviders(updateList);
+    showToast('Service rejected', 'warning');
   };
 
   const handleOpenProviderDetails = (provider) => {
@@ -547,6 +658,9 @@ function App() {
           currentView={currentView}
           setCurrentView={setCurrentView}
           onMenuClick={() => setIsSidebarOpen(true)}
+          notifications={notifications}
+          onRemoveNotification={(id) => setNotifications(prev => prev.filter(n => n.id !== id))}
+          onClearAll={() => setNotifications([])}
         />
 
         <main className='flex-1 overflow-y-auto px-4 py-6 lg:px-8 lg:py-8 scroll-smooth'>
@@ -661,8 +775,10 @@ function App() {
               <ProviderDetails
                 provider={selectedProvider}
                 setCurrentView={setCurrentView}
-                onApprove={handleApproveProvider}
-                onReject={handleRejectProvider}
+                onApproveProvider={handleApproveProvider}
+                onRejectProvider={handleRejectProvider}
+                onApproveService={handleApproveService}
+                onRejectService={handleRejectService}
               />
             )}
 

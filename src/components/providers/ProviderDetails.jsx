@@ -1,273 +1,366 @@
 import React, { useState } from 'react';
 import {
-    ChevronLeft, User, Briefcase, Calendar, Settings, Star,
-    MapPin, Phone, Mail, CheckCircle, XCircle, Clock
+    ChevronLeft, User, Briefcase, Calendar, Star,
+    MapPin, Phone, Mail, CheckCircle, XCircle,
+    Image as ImageIcon, Filter, MoreHorizontal,
+    ChevronDown, ChevronRight, AlertTriangle
 } from 'lucide-react';
 
-const ProviderDetails = ({ provider, setCurrentView, onApprove, onReject }) => {
-    const [activeTab, setActiveTab] = useState('overview');
+const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onRejectProvider, onApproveService, onRejectService }) => {
+    const [showImage, setShowImage] = useState(false);
+    const [showGallery, setShowGallery] = useState(false);
+    const [showActionMenu, setShowActionMenu] = useState(false);
+
+    // Modal states
+    const [modalConfig, setModalConfig] = useState({
+        isOpen: false,
+        title: '',
+        message: '',
+        confirmText: '',
+        onConfirm: () => { },
+        type: 'primary'
+    });
 
     if (!provider) return null;
 
-    const tabs = [
-        { id: 'overview', label: 'Overview', icon: User },
-        { id: 'services', label: 'Services', icon: Briefcase },
-        { id: 'bookings', label: 'Bookings', icon: Calendar },
-        { id: 'reviews', label: 'Reviews', icon: Star },
-        { id: 'settings', label: 'Settings', icon: Settings },
-    ];
+    const openModal = (config) => {
+        setModalConfig({ ...config, isOpen: true });
+    };
 
-    const renderOverview = () => (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="bg-white border border-homefix-border rounded-2xl p-6 space-y-6">
-                <h3 className="text-sm font-black text-homefix-primary uppercase tracking-widest border-b border-gray-100 pb-4">Personal Information</h3>
-                <div className="space-y-4">
-                    <InfoItem icon={User} label="Full Name" value={provider.name} />
-                    <InfoItem icon={Mail} label="Email Address" value={provider.email || 'n/a'} />
-                    <InfoItem icon={Phone} label="Contact Number" value={provider.contactNumber} />
-                    <InfoItem icon={MapPin} label="Location" value={provider.location || 'Cairo, Egypt'} />
-                </div>
-            </div>
+    const closeModal = () => {
+        setModalConfig({ ...modalConfig, isOpen: false });
+    };
 
-            <div className="bg-white border border-homefix-border rounded-2xl p-6 space-y-6">
-                <h3 className="text-sm font-black text-homefix-primary uppercase tracking-widest border-b border-gray-100 pb-4">Business Details</h3>
-                <div className="space-y-4">
-                    <InfoItem icon={Briefcase} label="Provider Type" value={provider.providerType} />
-                    <InfoItem icon={Clock} label="Joining Date" value={provider.joiningDate} />
-                    <InfoItem icon={CheckCircle} label="Total Services" value={provider.services?.length || 0} />
-                    <div className="flex items-center gap-4 py-2">
-                        <div className="w-10 h-10 rounded-xl bg-yellow-50 flex items-center justify-center">
-                            <Star className="w-5 h-5 text-yellow-500 fill-yellow-500" />
-                        </div>
-                        <div>
-                            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Average Rating</p>
-                            <p className="text-sm font-black text-homefix-primary">{provider.rating?.toFixed(1) || '0.0'} / 5.0</p>
-                        </div>
+    const handleActionAll = (action) => {
+        setShowActionMenu(false);
+        const title = action === 'approve' ? 'Approve All Services' : 'Reject All Services';
+        const message = action === 'approve'
+            ? 'Are you sure you want to approve all requested services for this provider?'
+            : 'Are you sure you want to reject all requested services for this provider? This will hide them from the platform.';
+
+        openModal({
+            title,
+            message,
+            confirmText: action === 'approve' ? 'Approve All' : 'Reject All',
+            onConfirm: () => {
+                (provider.services || []).forEach((service, idx) => {
+                    if (action === 'approve') onApproveService(provider.id, service.id || idx);
+                    else onRejectService(provider.id, service.id || idx);
+                });
+                closeModal();
+            },
+            type: action === 'approve' ? 'primary' : 'danger'
+        });
+    };
+
+    const handleProviderAccept = () => {
+        openModal({
+            title: 'Confirm Provider Approval',
+            message: 'By Approving this provider account, Services submitted by this provider will remain pending until individually reviewed.',
+            confirmText: 'Accept',
+            onConfirm: () => {
+                onApproveProvider(provider.id);
+                closeModal();
+            },
+            type: 'primary'
+        });
+    };
+
+    const handleProviderReject = () => {
+        openModal({
+            title: 'Rejecting Provider',
+            message: 'Rejecting this provider will automatically reject all associated services. This action cannot be undone.',
+            confirmText: 'Reject',
+            onConfirm: () => {
+                onRejectProvider(provider.id);
+                closeModal();
+            },
+            type: 'danger'
+        });
+    };
+
+    const handleServiceAccept = (serviceId) => {
+        openModal({
+            title: 'Approve Service',
+            message: 'Are you sure you want to approve this specific service? It will become visible once the provider is active.',
+            confirmText: 'Approve',
+            onConfirm: () => {
+                onApproveService(provider.id, serviceId);
+                closeModal();
+            },
+            type: 'primary'
+        });
+    };
+
+    const handleServiceReject = (serviceId) => {
+        openModal({
+            title: 'Reject Service',
+            message: 'This service will not be visible or bookable by customers in the platform.',
+            confirmText: 'Reject',
+            onConfirm: () => {
+                onRejectService(provider.id, serviceId);
+                closeModal();
+            },
+            type: 'danger'
+        });
+    };
+
+    const renderRequestedServices = () => (
+        <div className='animate-in fade-in slide-in-from-bottom-4 duration-500 mt-12'>
+            <div className='flex items-center justify-between mb-8'>
+                <div className='flex items-center gap-4'>
+                    <h3 className="text-2xl font-black text-homefix-primary italic tracking-tight">Requested Services</h3>
+                    <div className='p-2.5 bg-white border border-homefix-border rounded-xl shadow-sm cursor-pointer hover:bg-gray-50 group transition-all'>
+                        <Filter className='w-5 h-5 text-homefix-primary group-hover:scale-110 transition-transform' />
                     </div>
                 </div>
-            </div>
 
-            <div className="md:col-span-2 bg-white border border-homefix-border rounded-2xl p-6">
-                <h3 className="text-sm font-black text-homefix-primary uppercase tracking-widest border-b border-gray-100 pb-4">Bio / Description</h3>
-                <p className="mt-4 text-sm text-gray-600 leading-relaxed">
-                    {provider.description || "No description provided by the provider. This professional is registered as a " + provider.providerType + " and joined on " + provider.joiningDate + "."}
-                </p>
-            </div>
-        </div>
-    );
+                {/* Action Button for Services Section */}
+                <div className="relative">
+                    <button
+                        onClick={() => setShowActionMenu(!showActionMenu)}
+                        className='bg-homefix-primary text-white pl-8 pr-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] flex items-center gap-6 shadow-xl hover:bg-homefix-primary-dark transition-all transform hover:scale-105 active:scale-95'
+                    >
+                        Action <div className='w-px h-5 bg-white/20'></div> <MoreHorizontal className='w-5 h-5' />
+                    </button>
 
-    const renderServices = () => (
-        <div className="bg-white border border-homefix-border rounded-2xl overflow-hidden animate-in fade-in duration-500">
-            <table className="w-full text-left border-collapse">
-                <thead className="bg-homefix-primary text-white">
-                    <tr>
-                        <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest">Service Name</th>
-                        <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest">Category</th>
-                        <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest">Price</th>
-                        <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest">Status</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                    {(provider.services || []).map((service, idx) => (
-                        <tr key={idx} className="hover:bg-gray-50 transition-colors">
-                            <td className="px-6 py-4 text-sm font-bold text-homefix-primary">{service.name}</td>
-                            <td className="px-6 py-4 text-xs text-gray-500 font-bold uppercase tracking-widest">{service.category || 'Maintenance'}</td>
-                            <td className="px-6 py-4 text-sm font-black text-homefix-primary">${service.price || '0.00'}</td>
-                            <td className="px-6 py-4">
-                                <span className="px-3 py-1 bg-green-50 text-green-700 text-[9px] font-black uppercase tracking-widest rounded-lg border border-green-100">
-                                    Approved
-                                </span>
-                            </td>
-                        </tr>
-                    ))}
-                    {(!provider.services || provider.services.length === 0) && (
-                        <tr>
-                            <td colSpan="4" className="px-6 py-12 text-center text-gray-400 font-bold uppercase tracking-widest text-xs">No services listed</td>
-                        </tr>
+                    {showActionMenu && (
+                        <>
+                            <div className="fixed inset-0 z-[60]" onClick={() => setShowActionMenu(false)}></div>
+                            <div className="absolute right-0 mt-4 w-56 bg-white border border-homefix-border rounded-2xl shadow-premium z-[70] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                                <div className="p-2 space-y-1">
+                                    <button
+                                        onClick={() => handleActionAll('approve')}
+                                        className="w-full flex items-center gap-3 px-4 py-3 text-[10px] font-black uppercase tracking-widest text-homefix-primary hover:bg-blue-50 transition-colors text-left rounded-xl"
+                                    >
+                                        <CheckCircle className="w-4 h-4 text-green-500" />
+                                        Accept All
+                                    </button>
+                                    <button
+                                        onClick={() => handleActionAll('reject')}
+                                        className="w-full flex items-center gap-3 px-4 py-3 text-[10px] font-black uppercase tracking-widest text-homefix-alert hover:bg-red-50 transition-colors text-left rounded-xl"
+                                    >
+                                        <XCircle className="w-4 h-4 text-red-500" />
+                                        Reject All
+                                    </button>
+                                </div>
+                            </div>
+                        </>
                     )}
-                </tbody>
-            </table>
-        </div>
-    );
-
-    const renderBookings = () => (
-        <div className="bg-white border border-homefix-border rounded-2xl p-12 text-center animate-in fade-in duration-500">
-            <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Calendar className="w-8 h-8 text-gray-300" />
+                </div>
             </div>
-            <h3 className="text-gray-400 font-black text-xs uppercase tracking-widest">No bookings found for this provider</h3>
-        </div>
-    );
 
-    const renderReviews = () => (
-        <div className="space-y-4 animate-in fade-in duration-500">
-            {(provider.reviews || []).map((review, idx) => (
-                <div key={idx} className="bg-white border border-homefix-border rounded-2xl p-6 shadow-sm">
-                    <div className="flex justify-between items-start">
-                        <div className="flex gap-3">
-                            <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 font-black text-xs uppercase">
-                                {review.userName?.charAt(0) || 'U'}
+            <div className="space-y-10">
+                {(provider.services || []).map((service, idx) => (
+                    <div key={idx} className="bg-white border border-homefix-border rounded-[2.5rem] p-12 shadow-premium space-y-12 group transition-all duration-500 hover:border-homefix-primary/10">
+                        {/* Grid structure: 2 Columns, 3 Rows for key details + Description full width */}
+                        <div className='grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6'>
+                            <TableCol label="Category" value={service.category} />
+                            <TableCol label="Sub category" value={service.subcategory} />
+
+                            <TableCol label="Services" value={service.name} />
+                            <TableCol label="Commission" value={`${service.commission || 10}%`} />
+
+                            <TableCol label="Price Type" value={service.priceType} />
+                            <TableCol label="Price" value={`$${service.price}`} />
+
+                            {/* Description Full Width below or as part of flow */}
+                            <div className="md:col-span-2 pt-4">
+                                <TableCol label="Description" value={service.description} />
                             </div>
+                        </div>
+
+                        {/* Collapsible Visuals */}
+                        <div className='space-y-5 pt-4 bg-gray-50/30 rounded-3xl p-6 border border-gray-50'>
+                            {/* Service Image Toggle */}
                             <div>
-                                <p className="text-sm font-black text-homefix-primary">{review.userName || 'Customer'}</p>
-                                <p className="text-[10px] text-gray-400 font-bold">{review.date || 'Jan 20, 2024'}</p>
+                                <button
+                                    onClick={() => setShowImage(!showImage)}
+                                    className='flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.2em] text-homefix-primary hover:text-homefix-accent transition-colors py-2'
+                                >
+                                    {showImage ? <ChevronDown className='w-4 h-4' /> : <ChevronRight className='w-4 h-4' />}
+                                    Service Image
+                                </button>
+                                {showImage && (
+                                    <div className='mt-6 animate-in slide-in-from-top-4 duration-500'>
+                                        <div className='w-40 h-40 rounded-[2rem] bg-white border-2 border-dashed border-gray-200 flex items-center justify-center shadow-inner'>
+                                            <ImageIcon className='w-10 h-10 text-gray-200' />
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Service Gallery Toggle */}
+                            <div>
+                                <button
+                                    onClick={() => setShowGallery(!showGallery)}
+                                    className='flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.2em] text-homefix-primary hover:text-homefix-accent transition-colors py-2'
+                                >
+                                    {showGallery ? <ChevronDown className='w-4 h-4' /> : <ChevronRight className='w-4 h-4' />}
+                                    Service Gallery
+                                </button>
+                                {showGallery && (
+                                    <div className='mt-6 flex flex-wrap gap-4 animate-in slide-in-from-top-4 duration-500'>
+                                        {[1, 2, 3, 4].map(i => (
+                                            <div key={i} className='w-20 h-20 rounded-2xl bg-white border-2 border-dashed border-gray-200 flex items-center justify-center hover:border-homefix-primary hover:shadow-lg transition-all cursor-pointer group/img'>
+                                                <ImageIcon className='w-6 h-6 text-gray-300 group-hover/img:text-homefix-primary transition-colors' />
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                         </div>
-                        <div className="flex gap-0.5">
-                            {[...Array(5)].map((_, i) => (
-                                <Star key={i} className={`w-3.5 h-3.5 ${i < (review.rating || 5) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200'}`} />
-                            ))}
+
+                        {/* Actions with Vivid Colors */}
+                        <div className='flex justify-end gap-4 pt-6'>
+                            <button
+                                onClick={() => handleServiceAccept(service.id || idx)}
+                                disabled={service.status === 'Approved'}
+                                className='bg-homefix-primary text-white px-12 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-xl shadow-homefix-primary/30 hover:bg-homefix-primary-dark transition-all disabled:opacity-50 active:scale-95 transform hover:-translate-y-1'
+                            >
+                                Accept
+                            </button>
+                            <button
+                                onClick={() => handleServiceReject(service.id || idx)}
+                                className='bg-white text-homefix-alert border-2 border-homefix-alert px-12 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-homefix-alert/10 hover:bg-homefix-alert hover:text-white transition-all active:scale-95 transform hover:-translate-y-1'
+                            >
+                                Reject
+                            </button>
                         </div>
                     </div>
-                    <p className="mt-4 text-sm text-gray-600 leading-relaxed italic border-l-4 border-homefix-primary/20 pl-4">
-                        "{review.comment || 'Excellent service, highly recommended!'}"
-                    </p>
-                </div>
-            ))}
-            {(!provider.reviews || provider.reviews.length === 0) && (
-                <div className="bg-white border border-homefix-border rounded-2xl p-12 text-center">
-                    <p className="text-gray-400 font-black text-xs uppercase tracking-widest">No reviews yet</p>
-                </div>
-            )}
-        </div>
-    );
-
-    const renderSettings = () => (
-        <div className="bg-white border border-homefix-border rounded-2xl p-8 space-y-8 animate-in fade-in duration-500">
-            <div className="border-b border-gray-100 pb-6">
-                <h3 className="text-sm font-black text-homefix-primary uppercase tracking-widest mb-1">Account Eligibility</h3>
-                <p className="text-xs text-gray-400 font-bold mb-4">Manage provider's account status and permissions</p>
-
-                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100">
-                    <div>
-                        <p className="text-sm font-bold text-homefix-primary">Instant Booking</p>
-                        <p className="text-[10px] text-gray-400 font-bold uppercase tracking-tight">Allow bookings without manual confirmation</p>
-                    </div>
-                    <div className="w-12 h-6 bg-homefix-primary/20 rounded-full relative cursor-not-allowed">
-                        <div className="w-4 h-4 bg-white rounded-full absolute top-1 left-1"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div>
-                <h3 className="text-sm font-black text-red-500 uppercase tracking-widest mb-1">Critical Actions</h3>
-                <p className="text-xs text-gray-400 font-bold mb-4">Careful - these actions cannot be undone</p>
-                <button className="px-6 py-2 bg-red-50 text-red-600 rounded-xl text-[10px] font-black uppercase tracking-widest border border-red-100 hover:bg-red-600 hover:text-white transition-all duration-300">
-                    Deactivate Account
-                </button>
+                ))}
             </div>
         </div>
     );
 
     return (
-        <div className='space-y-6'>
-            {/* Back Button & Title */}
-            <div className='flex items-center justify-between'>
-                <div className='flex items-center gap-4'>
-                    <button
-                        onClick={() => setCurrentView(provider.isPending ? 'pending-providers' : 'providers')}
-                        className='p-2 bg-white border border-homefix-border rounded-xl text-homefix-primary hover:bg-homefix-primary hover:text-white transition-all'
-                    >
-                        <ChevronLeft className='w-5 h-5' />
-                    </button>
-                    <div className='bg-white border border-homefix-border rounded-xl px-6 py-3 shadow-sm'>
-                        <h2 className='text-lg font-bold text-homefix-primary tracking-tight'>Provider Details</h2>
-                    </div>
-                </div>
-
-                {provider.isPending && (
-                    <div className='flex gap-3'>
-                        <button
-                            onClick={() => onReject(provider.id)}
-                            className='flex items-center gap-2 px-6 py-3 bg-red-50 text-red-600 rounded-xl text-xs font-black uppercase tracking-widest border border-red-100 hover:bg-red-600 hover:text-white transition-all'
-                        >
-                            <XCircle className='w-4 h-4' /> Reject
-                        </button>
-                        <button
-                            onClick={() => onApprove(provider.id)}
-                            className='flex items-center gap-2 px-6 py-3 bg-homefix-primary text-white rounded-xl text-xs font-black uppercase tracking-widest shadow-lg active:scale-95 transition-all'
-                        >
-                            <CheckCircle className='w-4 h-4' /> Approve Provider
-                        </button>
-                    </div>
-                )}
-            </div>
-
-            {/* Main Card */}
-            <div className='bg-white border border-homefix-border rounded-3xl overflow-hidden shadow-premium'>
-                {/* Header Section */}
-                <div className='p-8 bg-gradient-to-r from-homefix-primary/5 to-transparent border-b border-homefix-border'>
-                    <div className='flex flex-wrap items-center gap-6'>
-                        <div className='w-24 h-24 rounded-2xl bg-homefix-primary flex items-center justify-center text-white text-3xl font-black shadow-xl ring-4 ring-white'>
-                            {provider.name?.charAt(0)}
-                        </div>
-                        <div className='space-y-2'>
-                            <div className='flex items-center gap-3'>
-                                <h1 className='text-2xl font-black text-homefix-primary tracking-tight'>{provider.name}</h1>
-                                <span className={`px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg ${provider.isPending ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>
-                                    {provider.isPending ? 'Pending Approval' : 'Verified Provider'}
-                                </span>
+        <div className='space-y-10 max-w-[1400px] mx-auto pb-20 relative'>
+            {/* Modal Overlay */}
+            {modalConfig.isOpen && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 sm:p-0">
+                    <div className="absolute inset-0 bg-homefix-primary-dark/80 backdrop-blur-md animate-in fade-in duration-300" onClick={closeModal}></div>
+                    <div className="relative bg-white w-full max-w-[480px] rounded-[3rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 border border-white/20">
+                        <div className="p-10 sm:p-12 space-y-10">
+                            <div className="text-center space-y-6">
+                                <div className={`w-20 h-20 mx-auto rounded-[2rem] flex items-center justify-center shadow-lg ${modalConfig.type === 'danger' ? 'bg-red-50 text-red-500 shadow-red-100' : 'bg-blue-50 text-homefix-primary shadow-blue-100'}`}>
+                                    <AlertTriangle className="w-10 h-10" />
+                                </div>
+                                <h3 className="text-3xl font-black text-homefix-primary italic tracking-tight capitalize">{modalConfig.title}</h3>
+                                <p className="text-sm text-gray-500 leading-relaxed font-bold px-4">
+                                    {modalConfig.message}
+                                </p>
                             </div>
-                            <div className='flex flex-wrap gap-4 items-center'>
-                                <div className='flex items-center gap-2 text-xs text-gray-500 font-bold'>
-                                    <Briefcase className='w-4 h-4 text-homefix-primary/60' /> {provider.providerType}
-                                </div>
-                                <div className='flex items-center gap-2 text-xs text-gray-500 font-bold'>
-                                    <Mail className='w-4 h-4 text-homefix-primary/60' /> {provider.email || 'info@provider.com'}
-                                </div>
-                                <div className='flex items-center gap-2 text-xs text-gray-500 font-bold'>
-                                    <Phone className='w-4 h-4 text-homefix-primary/60' /> {provider.contactNumber}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                {/* Tabs */}
-                <div className='px-8 border-b border-homefix-border bg-gray-50/50 overflow-x-auto overflow-y-hidden'>
-                    <div className='flex items-center gap-8'>
-                        {tabs.map((tab) => {
-                            const Icon = tab.icon;
-                            return (
+                            <div className="flex gap-4">
                                 <button
-                                    key={tab.id}
-                                    onClick={() => setActiveTab(tab.id)}
-                                    className={`flex items-center gap-2 py-5 text-xs font-black whitespace-nowrap uppercase tracking-widest border-b-2 transition-all relative ${activeTab === tab.id
-                                            ? 'border-homefix-primary text-homefix-primary'
-                                            : 'border-transparent text-gray-400 hover:text-homefix-primary/60'
+                                    onClick={modalConfig.onConfirm}
+                                    className={`flex-1 py-4.5 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] shadow-2xl transition-all active:scale-95 transform hover:-translate-y-1 ${modalConfig.type === 'danger'
+                                        ? 'bg-red-500 text-white hover:bg-red-600 shadow-red-200'
+                                        : 'bg-homefix-primary text-white hover:bg-homefix-primary-dark shadow-homefix-primary/30'
                                         }`}
                                 >
-                                    <Icon className={`w-4 h-4 ${activeTab === tab.id ? 'text-homefix-primary' : 'text-gray-300'}`} />
-                                    {tab.label}
-                                    {activeTab === tab.id && <div className="absolute -bottom-[2px] left-0 w-full h-0.5 bg-homefix-primary rounded-full"></div>}
+                                    {modalConfig.confirmText}
                                 </button>
-                            );
-                        })}
+                                <button
+                                    onClick={closeModal}
+                                    className="flex-1 py-4.5 bg-white text-gray-400 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] border-2 border-gray-100 hover:bg-gray-50 transition-all active:scale-95"
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Main UI Header */}
+            <div className='flex items-center justify-between'>
+                <div className='flex items-center gap-6'>
+                    <button
+                        onClick={() => setCurrentView(provider.status === 'Pending' ? 'pending-providers' : 'providers')}
+                        className='p-3 bg-white border border-homefix-border rounded-2xl text-homefix-primary hover:bg-homefix-primary hover:text-white transition-all shadow-md group'
+                    >
+                        <ChevronLeft className='w-7 h-7 group-hover:-translate-x-1 transition-transform' />
+                    </button>
+                    <div className='bg-white border border-homefix-border rounded-[1.5rem] px-10 py-3.5 shadow-sm'>
+                        <h1 className='text-sm font-black text-homefix-primary tracking-[0.3em] capitalize'>Provider Details</h1>
+                    </div>
+                </div>
+            </div>
+
+            {/* Provider Profile Actions Local - Above Info Boxes with Vivid Styling */}
+            {provider.status === 'Pending' && (
+                <div className='flex items-center justify-end border-b-2 border-gray-100 pb-8 mt-4 mb-4 animate-in slide-in-from-top-4 duration-700'>
+                    <div className='flex gap-4'>
+                        <button
+                            onClick={handleProviderAccept}
+                            className='bg-homefix-primary text-white px-14 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-2xl shadow-homefix-primary/40 hover:bg-homefix-primary-dark hover:scale-105 active:scale-95 transition-all transform'
+                        >
+                            Accept Profile
+                        </button>
+                        <button
+                            onClick={handleProviderReject}
+                            className='bg-white text-homefix-alert border-2 border-homefix-alert px-14 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-xl shadow-homefix-alert/10 hover:bg-homefix-alert hover:text-white hover:scale-105 active:scale-95 transition-all transform'
+                        >
+                            Reject Profile
+                        </button>
+                    </div>
+                </div>
+            )}
+
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mt-6">
+                <div className="bg-white border border-homefix-border rounded-[3rem] p-12 shadow-premium group hover:border-homefix-primary/20 transition-all">
+                    <h3 className="text-2xl font-black text-homefix-primary italic tracking-tight border-b-2 border-gray-50 pb-6 mb-10 flex items-center gap-4">
+                        <div className='w-3 h-3 bg-homefix-primary rounded-full shadow-lg shadow-homefix-primary/40 animate-pulse'></div>
+                        Provider Registration Info
+                    </h3>
+                    <div className="space-y-8">
+                        <FigmaInfoSide label="Name" value={provider.name} />
+                        <FigmaInfoSide label="Contact Number" value={provider.contactNumber} />
+                        <FigmaInfoSide label="Email Address" value={provider.email} />
+                        <FigmaInfoSide label="Physical Address" value={provider.address} />
                     </div>
                 </div>
 
-                {/* Content Section */}
-                <div className='p-8 bg-gray-50/20'>
-                    {activeTab === 'overview' && renderOverview()}
-                    {activeTab === 'services' && renderServices()}
-                    {activeTab === 'bookings' && renderBookings()}
-                    {activeTab === 'reviews' && renderReviews()}
-                    {activeTab === 'settings' && renderSettings()}
+                <div className="bg-white border border-homefix-border rounded-[3rem] p-12 shadow-premium group hover:border-homefix-primary/20 transition-all">
+                    <h3 className="text-2xl font-black text-homefix-primary italic tracking-tight border-b-2 border-gray-50 pb-6 mb-10 flex items-center gap-4">
+                        <div className='w-3 h-3 bg-homefix-accent rounded-full shadow-lg shadow-homefix-accent/40 animate-pulse'></div>
+                        Account Profile Discovery
+                    </h3>
+                    <div className="space-y-8">
+                        <FigmaInfoSide label="Profile Image" value={provider.profileImage ? "Available (Verified)" : "Standard User Icon"} />
+                        <FigmaInfoSide label="Joining Date" value={provider.joiningDate} />
+                        <FigmaInfoSide label="Service Area" value={provider.serviceAreas?.join(', ') || 'Metropolitan Cairo'} />
+                        <FigmaInfoSide label="Current Status" value={
+                            <span className={`px-5 py-2 rounded-xl text-[10px] font-black uppercase shadow-sm border-2 ${provider.status === 'Active' ? 'bg-green-50 text-green-700 border-green-200' :
+                                provider.status === 'Rejected' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-yellow-50 text-yellow-700 border-yellow-200'
+                                }`}>
+                                {provider.status}
+                            </span>
+                        } />
+                    </div>
                 </div>
             </div>
+
+            {renderRequestedServices()}
         </div>
     );
 };
 
-const InfoItem = ({ icon: Icon, label, value }) => (
-    <div className="flex items-center gap-4 py-2 group">
-        <div className="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center group-hover:bg-homefix-primary/10 transition-colors">
-            <Icon className="w-5 h-5 text-gray-400 group-hover:text-homefix-primary transition-colors" />
-        </div>
-        <div>
-            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{label}</p>
-            <p className="text-sm font-black text-homefix-primary tracking-tight">{value}</p>
-        </div>
+const FigmaInfoSide = ({ label, value }) => (
+    <div className="flex items-center justify-between gap-10 group/info border-b border-gray-50/50 pb-2">
+        <span className="text-homefix-primary text-[11px] font-black capitalize tracking-[0.2em] whitespace-nowrap">{label}</span>
+        <div className="text-gray-500 text-sm font-bold text-right transition-all truncate capitalize">{value || 'N/A'}</div>
+    </div>
+);
+
+const TableCol = ({ label, value, className = "" }) => (
+    <div className={`flex items-center justify-between gap-6 ${className} group/col border-b border-gray-50 pb-2`}>
+        <p className='text-[10px] text-homefix-primary font-black capitalize tracking-widest block transition-colors'>{label}</p>
+        <p className='text-[11px] font-bold text-gray-500 leading-tight text-right italic capitalize truncate max-w-[60%]'>
+            {value || '-'}
+        </p>
     </div>
 );
 

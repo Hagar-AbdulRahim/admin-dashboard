@@ -1,17 +1,8 @@
 import React, { useState } from 'react';
 import { Menu, Settings, X, Bell } from 'lucide-react';
 
-const Header = ({ onMenuClick }) => {
+const Header = ({ onMenuClick, notifications = [], onRemoveNotification, onClearAll }) => {
   const [showNotifications, setShowNotifications] = useState(false);
-  const [notifications, setNotifications] = useState([
-    { id: 1, text: 'New user registered: Ahmed Ali', time: '2 mins ago' },
-    { id: 2, text: 'Category "Mechanical" updated', time: '1 hour ago' },
-    { id: 3, text: 'System backup completed successfully', time: '3 hours ago' },
-  ]);
-
-  const removeNotification = (id) => {
-    setNotifications(notifications.filter(n => n.id !== id));
-  };
 
   return (
     <header className='h-20 bg-white/40 backdrop-blur-xl border-b border-gray-100 px-8 flex items-center justify-between sticky top-0 z-20 shadow-sm'>
@@ -64,7 +55,7 @@ const Header = ({ onMenuClick }) => {
                           <p className='text-[10px] text-gray-400 mt-1'>{notif.time}</p>
                         </div>
                         <button
-                          onClick={() => removeNotification(notif.id)}
+                          onClick={() => onRemoveNotification(notif.id)}
                           className='p-1 hover:bg-red-50 text-gray-300 hover:text-homefix-alert rounded-lg transition-all'
                         >
                           <X className='w-3 h-3' />
@@ -79,7 +70,7 @@ const Header = ({ onMenuClick }) => {
                 </div>
                 {notifications.length > 0 && (
                   <button
-                    onClick={() => setNotifications([])}
+                    onClick={() => onClearAll()}
                     className='w-full p-3 text-[10px] font-black text-homefix-primary/50 hover:text-homefix-primary hover:bg-gray-50 uppercase tracking-widest transition-colors'
                   >
                     Clear All

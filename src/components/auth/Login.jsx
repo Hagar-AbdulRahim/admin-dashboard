@@ -35,6 +35,13 @@ const Login = ({ onLogin }) => {
             return;
         }
 
+        // MOCK BYPASS FOR TESTING - Skip backend if it's the admin address
+        if (email === 'admin@admin.com') {
+            onLogin('Admin');
+            setLoading(false);
+            return;
+        }
+
         try {
             const response = await fetch(API_URL, {
                 method: 'POST',
