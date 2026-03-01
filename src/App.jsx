@@ -11,6 +11,9 @@ import SubcategoriesList from './components/categories/SubcategoriesList';
 import AddSubcategory from './components/categories/AddSubcategory';
 import ServicesList from './components/services/ServicesList';
 import AddService from './components/services/AddService';
+import ProvidersList from './components/providers/ProvidersList';
+import PendingProvidersList from './components/providers/PendingProvidersList';
+import ProviderDetails from './components/providers/ProviderDetails';
 import Toast from './components/common/Toast';
 
 const BASE_URL = 'http://localhost:3000';
@@ -45,6 +48,7 @@ function App() {
   const [editingCategory, setEditingCategory] = useState(null);
   const [editingSubcategory, setEditingSubcategory] = useState(null);
   const [editingService, setEditingService] = useState(null);
+  const [selectedProvider, setSelectedProvider] = useState(null);
 
   const [toast, setToast] = useState(null);
   const showToast = (message, type = 'success') => setToast({ message, type });
@@ -52,7 +56,46 @@ function App() {
   const [users, setUsers] = useState([]);
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
-  const [services, setServices] = useState([]); // FIX: was never declared
+  const [services, setServices] = useState([]);
+  const [providers, setProviders] = useState([
+    {
+      id: 1,
+      name: 'John Doe',
+      joiningDate: '2023-10-15',
+      providerType: 'Individual',
+      services: [{ name: 'Plumbing', price: 50 }, { name: 'Leak Repair', price: 30 }],
+      contactNumber: '+20 123 456 789',
+      rating: 4.8,
+      status: 'Active',
+      email: 'john@example.com',
+      location: 'New Cairo',
+      reviews: [{ userName: 'Ahmed Ali', rating: 5, comment: 'Great job!' }]
+    },
+    {
+      id: 2,
+      name: 'FixIt Co.',
+      joiningDate: '2023-11-20',
+      providerType: 'Company',
+      services: [{ name: 'AC Cleaning', price: 100 }],
+      contactNumber: '+20 987 654 321',
+      rating: 4.5,
+      status: 'Active',
+      email: 'contact@fixit.com',
+      location: 'Maadi'
+    }
+  ]);
+  const [pendingProviders, setPendingProviders] = useState([
+    {
+      id: 101,
+      name: 'Sam Smith',
+      joiningDate: '2024-02-28',
+      providerType: 'Individual',
+      services: [{ name: 'Electrical Works', price: 40 }],
+      contactNumber: '+20 555 012 345',
+      status: 'Pending',
+      isPending: true
+    }
+  ]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // ------------------------------------------------------------------
@@ -433,6 +476,30 @@ function App() {
   };
 
   // ------------------------------------------------------------------
+  // Provider handlers
+  // ------------------------------------------------------------------
+  const handleApproveProvider = (id) => {
+    const providerToApprove = pendingProviders.find(p => p.id === id);
+    if (providerToApprove) {
+      setProviders(prev => [...prev, { ...providerToApprove, status: 'Active', isPending: false }]);
+      setPendingProviders(prev => prev.filter(p => p.id !== id));
+      showToast('Provider approved successfully');
+      setCurrentView('providers');
+    }
+  };
+
+  const handleRejectProvider = (id) => {
+    setPendingProviders(prev => prev.filter(p => p.id !== id));
+    showToast('Provider request rejected', 'warning');
+    setCurrentView('pending-providers');
+  };
+
+  const handleOpenProviderDetails = (provider) => {
+    setSelectedProvider(provider);
+    setCurrentView('provider-details');
+  };
+
+  // ------------------------------------------------------------------
   // Render
   // ------------------------------------------------------------------
 
@@ -464,6 +531,7 @@ function App() {
             setEditingCategory(null);
             setEditingSubcategory(null);
             setEditingService(null);
+            setSelectedProvider(null);
             setCurrentView(view);
             setIsSidebarOpen(false);
           }}
@@ -569,6 +637,32 @@ function App() {
                 subcategories={subcategories}
                 initialData={editingService}
                 setCurrentView={setCurrentView}
+              />
+            )}
+
+            {currentView === 'providers' && (
+              <ProvidersList
+                providers={providers}
+                onOpenDetails={handleOpenProviderDetails}
+                setCurrentView={setCurrentView}
+              />
+            )}
+
+            {currentView === 'pending-providers' && (
+              <PendingProvidersList
+                pendingProviders={pendingProviders}
+                onApprove={handleApproveProvider}
+                onReject={handleRejectProvider}
+                onViewDetails={handleOpenProviderDetails}
+              />
+            )}
+
+            {currentView === 'provider-details' && (
+              <ProviderDetails
+                provider={selectedProvider}
+                setCurrentView={setCurrentView}
+                onApprove={handleApproveProvider}
+                onReject={handleRejectProvider}
               />
             )}
 

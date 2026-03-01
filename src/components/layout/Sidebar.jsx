@@ -1,11 +1,12 @@
 /* eslint-disable react-hooks/static-components */
 import { useState } from 'react';
-import { Users, LogOut, LayoutDashboard, UserCircle, ChevronDown, ChevronRight, Palette, Layers, X, Briefcase } from 'lucide-react';
+import { Users, LogOut, LayoutDashboard, UserCircle, ChevronDown, ChevronRight, Palette, Layers, X, Briefcase, UserCheck } from 'lucide-react';
 
 const Sidebar = ({ currentView, setCurrentView, userName, onLogout, setIsOpen }) => {
   const [usersOpen, setUsersOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(true);
+  const [providersOpen, setProvidersOpen] = useState(false);
 
   // New state for nested toggles
   const [catToggleOpen, setCatToggleOpen] = useState(true);
@@ -17,6 +18,7 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout, setIsOpen })
       setUsersOpen(true);
       setCategoriesOpen(false);
       setServicesOpen(false);
+      setProvidersOpen(false);
     } else {
       setUsersOpen(false);
     }
@@ -27,6 +29,7 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout, setIsOpen })
       setCategoriesOpen(true);
       setUsersOpen(false);
       setServicesOpen(false);
+      setProvidersOpen(false);
     } else {
       setCategoriesOpen(false);
     }
@@ -37,8 +40,20 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout, setIsOpen })
       setServicesOpen(true);
       setUsersOpen(false);
       setCategoriesOpen(false);
+      setProvidersOpen(false);
     } else {
       setServicesOpen(false);
+    }
+  };
+
+  const toggleProviders = () => {
+    if (!providersOpen) {
+      setProvidersOpen(true);
+      setUsersOpen(false);
+      setCategoriesOpen(false);
+      setServicesOpen(false);
+    } else {
+      setProvidersOpen(false);
     }
   };
 
@@ -214,6 +229,23 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout, setIsOpen })
             <div className='ml-4 space-y-1 animate-in fade-in slide-in-from-top-4 duration-500'>
               <NavItem viewId="services" label="Service List" isActive={currentView === 'services'} onClick={() => setCurrentView('services')} />
               <NavItem viewId="add-service" label="Add Service" isActive={currentView === 'add-service'} onClick={() => setCurrentView('add-service')} />
+            </div>
+          )}
+        </div>
+
+        {/* Provider Management Group */}
+        <div className='space-y-1.5'>
+          <SectionToggle
+            isOpen={providersOpen}
+            onClick={toggleProviders}
+            label="Provider Management"
+            icon={UserCheck}
+            activeViews={['providers', 'pending-providers', 'provider-details']}
+          />
+          {providersOpen && (
+            <div className='ml-4 space-y-1 animate-in fade-in slide-in-from-top-4 duration-500'>
+              <NavItem viewId="providers" label="Approved Providers" isActive={currentView === 'providers'} onClick={() => setCurrentView('providers')} />
+              <NavItem viewId="pending-providers" label="Pending Providers" isActive={currentView === 'pending-providers'} onClick={() => setCurrentView('pending-providers')} />
             </div>
           )}
         </div>

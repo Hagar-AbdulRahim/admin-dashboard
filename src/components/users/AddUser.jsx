@@ -146,8 +146,9 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
               </label>
               <input
                 type="password"
-                placeholder="********"
+                placeholder="************"
                 className={inputClass('password')}
+                autoComplete="new-password"
                 value={form.password}
                 onChange={(e) => {
                   setForm({ ...form, password: e.target.value });
@@ -163,8 +164,9 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
               </label>
               <input
                 type="password"
-                placeholder="********"
+                placeholder="************"
                 className={inputClass('confirmPassword')}
+                autoComplete="new-password"
                 value={form.confirmPassword}
                 onChange={(e) => {
                   setForm({ ...form, confirmPassword: e.target.value });
