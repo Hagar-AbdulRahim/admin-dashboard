@@ -18,6 +18,7 @@ import Toast from './components/common/Toast';
 
 const BASE_URL = '/api';
 
+
 // Centralized fetch helper — automatically handles 401 by calling onUnauthorized
 const apiFetch = async (url, options = {}, onUnauthorized) => {
   const response = await fetch(url, {
@@ -241,21 +242,49 @@ function App() {
   const fetchUsers = useCallback(async () => {
     try {
       const response = await apiFetch(`${BASE_URL}/user/`, {}, handleUnauthorized);
-      if (!response || !response.ok) return;
-      const json = await response.json();
-      const data = Array.isArray(json.data) ? json.data : [json.data];
+      if (!response) return;
 
-      const mappedUsers = data.map(u => ({
-        id: u.id,
-        firstName: u.first_name || '',
-        lastName: u.last_name || '',
-        email: u.email || '',
-        address: u.address || '',
-        account_type: u.account_type || 'user',
-        status: u.status !== undefined ? u.status : (u.isActive !== undefined ? u.isActive : true),
-        contact_number: u.contact_number || '-',
-      }));
-      setUsers(mappedUsers);
+      const contentType = response.headers.get("content-type");
+      if (!response.ok) {
+        let errData = {};
+        if (contentType && contentType.includes("application/json")) {
+          errData = await response.json().catch(() => ({}));
+        }
+        console.error('Fetch Users Failed:', response.status, errData);
+        showToast(`Failed to fetch users (${response.status})`, 'error');
+        return;
+      }
+
+      if (contentType && contentType.includes("application/json")) {
+        const json = await response.json();
+        const data = Array.isArray(json) ? json : (json.data && Array.isArray(json.data) ? json.data : []);
+        console.log('Fetched Users:', data);
+
+        const mappedUsers = data.map(u => {
+          if (!u) return null;
+          // Robust name extraction
+          let firstName = u.firstName || u.first_name || '';
+          let lastName = u.lastName || u.last_name || '';
+          if (!firstName && !lastName && u.name) {
+            const parts = u.name.split(' ');
+            firstName = parts[0] || '';
+            lastName = parts.slice(1).join(' ') || '';
+          }
+
+          return {
+            id: u.id || u.user_id || u._id,
+            firstName,
+            lastName,
+            email: u.email || '',
+            address: u.address || '',
+            account_type: u.role || u.account_type || 'user',
+            status: u.status !== undefined ? u.status : (u.isActive !== undefined ? u.isActive : true),
+            contactNumber: u.contactNumber || u.contact_number || '',
+            description: u.description || '',
+          };
+        }).filter(Boolean);
+        setUsers(mappedUsers);
+      }
     } catch (error) {
       console.error('Error fetching users:', error);
     }
@@ -264,7 +293,13 @@ function App() {
   const fetchCategories = useCallback(async () => {
     try {
       const response = await apiFetch(`${BASE_URL}/category`, {}, handleUnauthorized);
-      if (!response || !response.ok) return;
+      if (!response) return;
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        console.error('Fetch Categories Failed (500 Diagnostics):', response.status, errData);
+        return;
+      }
       const data = await response.json();
       if (data.data && Array.isArray(data.data)) {
         setCategories(data.data.map(c => ({
@@ -324,18 +359,25 @@ function App() {
           account_type: newUser.account_type,
           address: newUser.address,
           contact_number: newUser.contactNumber,
+          description: newUser.description,
           cityOrCities: ['Cairo'],
         }),
       }, handleUnauthorized);
 
       if (!response) return;
-      const data = await response.json();
+
+      const contentType = response.headers.get("content-type");
+      let data = {};
+      if (contentType && contentType.includes("application/json")) {
+        data = await response.json().catch(() => ({}));
+      }
+
       if (response.ok) {
-        await fetchUsers(); // FIX: reuse shared fetch instead of duplicating
+        await fetchUsers();
         setCurrentView('users');
         showToast('User added successfully');
       } else {
-        showToast(data.msg || 'Failed to add user', 'error');
+        showToast(data.msg || data.message || `Failed to add user (${response.status})`, 'error');
       }
     } catch (error) {
       console.error('Error adding user:', error);
@@ -346,10 +388,24 @@ function App() {
   const handleEditUser = async (updatedUser) => {
     try {
       console.log(updatedUser)
+      const payload = {
+        name: `${updatedUser.firstName} ${updatedUser.lastName}`.trim(),
+        email: updatedUser.email,
+        account_type: updatedUser.account_type,
+        address: updatedUser.address,
+        status: updatedUser.status,
+        contact_number: updatedUser.contactNumber,
+        description: updatedUser.description
+      };
+
+      if (updatedUser.password && updatedUser.password.trim() !== '') {
+        payload.password = updatedUser.password;
+      }
+
       const response = await apiFetch(`${BASE_URL}/user/${updatedUser.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updatedUser),
+        body: JSON.stringify(payload),
       }, handleUnauthorized);
 
       if (!response) return;
@@ -368,14 +424,46 @@ function App() {
     }
   };
 
-  const handleToggleUserStatus = (id) => {
-    setUsers(prev => prev.map(u => u.id === id ? { ...u, status: !u.status } : u));
-    showToast('User status updated');
+  const handleToggleUserStatus = async (id) => {
+    try {
+      const user = users.find(u => u.id === id);
+      if (!user) return;
+      const newStatus = !user.status;
+
+      const response = await apiFetch(`${BASE_URL}/user/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus }),
+      }, handleUnauthorized);
+
+      if (response && response.ok) {
+        setUsers(prev => prev.map(u => u.id === id ? { ...u, status: newStatus } : u));
+        showToast('User status updated');
+      } else {
+        showToast('Failed to update user status', 'error');
+      }
+    } catch (error) {
+      console.error('Error toggling user status:', error);
+      showToast('Network error while updating status', 'error');
+    }
   };
 
-  const handleDeleteUser = (id) => {
-    setUsers(prev => prev.filter(u => u.id !== id));
-    showToast('User deleted successfully');
+  const handleDeleteUser = async (id) => {
+    try {
+      const response = await apiFetch(`${BASE_URL}/user/${id}`, {
+        method: 'DELETE',
+      }, handleUnauthorized);
+
+      if (response && response.ok) {
+        setUsers(prev => prev.filter(u => u.id !== id));
+        showToast('User deleted successfully');
+      } else {
+        showToast('Failed to delete user', 'error');
+      }
+    } catch (error) {
+      console.error('Error deleting user:', error);
+      showToast('Network error while deleting user', 'error');
+    }
   };
 
   // ------------------------------------------------------------------

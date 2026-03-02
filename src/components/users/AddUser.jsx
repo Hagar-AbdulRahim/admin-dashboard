@@ -11,7 +11,7 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
     contactNumber: initialData?.contactNumber || '',
     password: '',
     confirmPassword: '',
-    account_type: initialData?.account_type || 'admin',
+    account_type: initialData?.account_type || initialData?.role || 'admin',
     status: initialData?.status ?? true,
     address: initialData?.address || '',
     description: initialData?.description || '',
@@ -28,11 +28,24 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
     } else if (!/\S+@\S+\.\S+/.test(form.email)) {
       newErrors.email = 'Email is invalid';
     }
+
+    // Password validation: required for new user, optional for edit
     if (!isEdit) {
       if (!form.password) newErrors.password = 'Password is required';
       if (!form.confirmPassword) newErrors.confirmPassword = 'Confirm password is required';
       if (form.password !== form.confirmPassword) newErrors.confirmPassword = "Passwords don't match";
+    } else {
+      // For edit: only validate if one of the password fields is filled
+      if (form.password || form.confirmPassword) {
+        if (form.password.length < 6) {
+          newErrors.password = 'Password must be at least 6 characters';
+        }
+        if (form.password !== form.confirmPassword) {
+          newErrors.confirmPassword = "Passwords don't match";
+        }
+      }
     }
+
     if (!form.contactNumber.trim()) newErrors.contactNumber = 'Contact number is required';
     if (!form.address.trim()) newErrors.address = 'Address is required';
     if (!form.description.trim()) newErrors.description = 'Description is required';
@@ -146,7 +159,7 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
               </label>
               <input
                 type="password"
-                placeholder="************"
+                placeholder={isEdit ? "Leave empty to keep current" : "************"}
                 className={inputClass('password')}
                 autoComplete="new-password"
                 value={form.password}
@@ -164,7 +177,7 @@ const AddUser = ({ onAddUser, setCurrentView, initialData }) => {
               </label>
               <input
                 type="password"
-                placeholder="************"
+                placeholder={isEdit ? "Leave empty to keep current" : "************"}
                 className={inputClass('confirmPassword')}
                 autoComplete="new-password"
                 value={form.confirmPassword}

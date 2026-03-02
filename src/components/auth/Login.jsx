@@ -35,12 +35,14 @@ const Login = ({ onLogin }) => {
             return;
         }
 
+        /* 
         // MOCK BYPASS FOR TESTING - Skip backend if it's the admin address
         if (email === 'admin@admin.com') {
             onLogin('Admin');
             setLoading(false);
             return;
         }
+        */
 
         try {
             const response = await fetch(API_URL, {
@@ -48,6 +50,7 @@ const Login = ({ onLogin }) => {
                 credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
+                    'ngrok-skip-browser-warning': 'true',
                 },
                 body: JSON.stringify({ email, password }),
             });
@@ -60,11 +63,13 @@ const Login = ({ onLogin }) => {
                 onLogin(displayName);
             } else {
                 console.error('Login Error Response:', data);
+                /*
                 // MOCK BYPASS FOR TESTING - If backend is giving 400 but we want to see dashboard
                 if (email === 'admin@admin.com') {
                     onLogin('Admin');
                     return;
                 }
+                */
                 setError(data.msg || data.message || 'Login failed. Please check your credentials.');
             }
         } catch (err) {

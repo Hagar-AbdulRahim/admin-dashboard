@@ -11,8 +11,8 @@ const UsersList = ({ users, onDeleteUser, onEditUser, setCurrentView }) => {
     const fullName = `${user.firstName || ''} ${user.lastName || ''}`.toLowerCase();
     const matchSearch =
       fullName.includes(searchTerm.toLowerCase()) ||
-      user.contact_number?.includes(searchTerm) ||
-      user.email?.toLowerCase().includes(searchTerm.toLowerCase());
+      (user.contactNumber && String(user.contactNumber).includes(searchTerm)) ||
+      (user.email && user.email.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchStatus =
       filterStatus === 'ALL' ||
       (filterStatus === 'ACTIVE' && user.status) ||
@@ -116,7 +116,7 @@ const UsersList = ({ users, onDeleteUser, onEditUser, setCurrentView }) => {
                     </div>
                   </td>
                   <td className='px-6 py-5 text-[11px] text-homefix-text/60 text-center font-bold border-r border-gray-100'>
-                    {user.contact_number || '-'}
+                    {user.contactNumber || '-'}
                   </td>
                   <td className='px-6 py-5 text-center border-r border-gray-100'>
                     <span className='px-3 py-1 bg-homefix-bg text-homefix-primary text-[9px] font-black uppercase tracking-widest rounded-lg border border-homefix-border'>
