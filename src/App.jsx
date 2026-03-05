@@ -56,7 +56,6 @@ function App() {
   const [subcategories, setSubcategories] = useState([]);
   const [services, setServices] = useState([]);
   const [notifications, setNotifications] = useState([]);
-
   const [toast, setToast] = useState(null);
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
@@ -77,33 +76,42 @@ function App() {
       providerType: 'Individual',
       email: 'john@example.com',
       contactNumber: '+20 123 456 789',
-      address: 'Nasr City, Cairo',
-      serviceAreas: ['Nasr City', 'Maadi', 'Tagamoa'],
+      address: 'Maadi, Cairo',
+      serviceAreas: ['Maadi', 'Zamalek'],
       rating: 4.8,
       status: 'Active',
-      profileImage: null,
+      profileImage: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop',
       services: [
         {
           id: 1,
-          name: 'Plumbing',
-          category: 'Maintenance',
-          subcategory: 'Plumbing',
-          description: 'Full plumbing repair and maintenance services.',
+          name: 'Home Cleaning',
+          category: 'Cleaning',
+          subcategory: 'Residential',
+          description: 'Top-to-bottom residential cleaning service including dusting, vacuuming, mopping, and deep kitchen/bathroom sanitization. We use eco-friendly products and provide all necessary equipment for a sparkling clean home environment.',
           priceType: 'Fixed',
           price: 50,
           commission: 10,
-          status: 'Approved'
+          status: 'Approved',
+          image: 'https://images.unsplash.com/photo-1581578731548-c64695ce6958?w=800&q=100',
+          gallery: [
+            'https://images.unsplash.com/photo-1581578736444-5954ec128723?w=800&q=80',
+            'https://images.unsplash.com/photo-1527515545081-5db817172677?w=800&q=80'
+          ]
         },
         {
           id: 2,
           name: 'Leak Repair',
           category: 'Maintenance',
           subcategory: 'Plumbing',
-          description: 'Emergency leak detection and repair.',
+          description: 'Emergency leak detection and repair for pipes, faucets, and toilets. Our experienced plumbers provide rapid response and long-lasting solutions to prevent water damage and high utility bills.',
           priceType: 'Hourly',
           price: 30,
           commission: 15,
-          status: 'Approved'
+          status: 'Approved',
+          image: 'https://images.unsplash.com/photo-1595475243610-896174a88f7a?w=800&q=100',
+          gallery: [
+            'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=800&q=80'
+          ]
         }
       ],
       reviews: [{ userName: 'Ahmed Ali', rating: 5, comment: 'Great job!' }]
@@ -119,18 +127,23 @@ function App() {
       serviceAreas: ['Zayed', 'October'],
       rating: 4.5,
       status: 'Active',
-      profileImage: null,
+      profileImage: 'https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=400&h=400&fit=crop',
       services: [
         {
           id: 3,
           name: 'AC Cleaning',
           category: 'Maintenance',
           subcategory: 'Air Conditioning',
-          description: 'Deep cleaning and maintenance for AC units.',
+          description: 'Deep cleaning and maintenance for AC units to improve air quality and efficiency. Includes filter replacement, coil cleaning, and gas level check for optimal cooling performance during peak summer months.',
           priceType: 'Per Unit',
           price: 100,
           commission: 20,
-          status: 'Approved'
+          status: 'Approved',
+          image: 'https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=800&q=100',
+          gallery: [
+            'https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=800&q=80',
+            'https://images.unsplash.com/photo-1454165833767-0275084927ed?w=800&q=80'
+          ]
         }
       ]
     }
@@ -147,17 +160,54 @@ function App() {
       serviceAreas: ['Dokki', 'Mohandessin'],
       status: 'Pending',
       isPending: true,
+      profileImage: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop',
       services: [
         {
           id: 4,
           name: 'Electrical Works',
           category: 'Maintenance',
           subcategory: 'Electrical',
-          description: 'Professional wiring and electrical repairs.',
+          description: 'Comprehensive electrical maintenance and installation services. Our expert team handles everything from complex residential wiring and smart home integration to panel upgrades and emergency repair troubleshooting. We ensure all work meets the highest safety standards and local building codes, providing detailed inspections and energy-efficient lighting solutions for modern homes.',
           priceType: 'Hourly',
           price: 40,
           commission: 10,
-          status: 'Pending'
+          status: 'Pending',
+          image: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=800&q=100',
+          gallery: [
+            'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=800&q=100',
+            'https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=800&q=100',
+            'https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?w=800&q=100'
+          ]
+        }
+      ]
+    },
+    {
+      id: 102,
+      name: 'Modern Carpentry',
+      joiningDate: '2024-03-01',
+      providerType: 'Company',
+      email: 'info@moderncarpentry.com',
+      contactNumber: '+20 111 222 333',
+      address: 'Nasr City, Cairo',
+      serviceAreas: ['Nasr City', 'Heliopolis'],
+      status: 'Pending',
+      profileImage: 'https://images.unsplash.com/photo-1595844730298-b960ff98fee0?w=400&h=400&fit=crop',
+      services: [
+        {
+          id: 5,
+          name: 'Custom Furniture',
+          category: 'Home Decor',
+          subcategory: 'Furniture',
+          description: 'Tailor-made wooden furniture designed to fit your unique style and space perfectly. From elegant dining tables and custom-built bookshelves to modern bed frames and office desks, we use premium wood and expert craftsmanship to bring your vision to life with durablity and aesthetic excellence.',
+          priceType: 'Project Based',
+          price: 500,
+          commission: 12,
+          status: 'Pending',
+          image: 'https://images.unsplash.com/photo-1538688525198-9b88f6f53126?w=800&q=100',
+          gallery: [
+            'https://images.unsplash.com/photo-1540574163026-643ea20ade25?w=800&q=80',
+            'https://images.unsplash.com/photo-1503602642458-232111445657?w=800&q=80'
+          ]
         }
       ]
     }
@@ -869,6 +919,7 @@ function App() {
                 onRejectService={handleRejectService}
               />
             )}
+
 
           </div>
         </main>

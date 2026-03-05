@@ -57,6 +57,7 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout, setIsOpen })
     }
   };
 
+
   const toggleCatLevel = () => {
     if (!catToggleOpen) {
       setCatToggleOpen(true);
@@ -80,7 +81,7 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout, setIsOpen })
       onClick={onClick}
       className={`w-full flex items-center gap-4 py-3 text-sm rounded-xl transition-all duration-500 border-l-4 ${isSubItem ? 'pl-8 text-[11px]' : 'px-4'} ${isActive
         ? 'border-homefix-primary text-homefix-primary bg-homefix-primary/10 shadow-sm font-black'
-        : 'border-transparent text-homefix-primary hover:bg-white/50'
+        : 'border-transparent text-homefix-primary hover:bg-white hover:shadow-sm'
         }`}
     >
       <span className="font-bold">{label}</span>
@@ -94,8 +95,8 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout, setIsOpen })
       <button
         onClick={onClick}
         className={`w-full flex items-center justify-between transition-all duration-500 ${isSubToggle
-          ? `px-4 py-3 rounded-xl text-sm ${isAnyChildActive && !isOpen ? 'bg-homefix-primary/10 text-homefix-primary font-black' : 'text-homefix-primary hover:bg-white/50'}`
-          : `px-5 py-4 rounded-2xl ${isAnyChildActive && !isOpen ? 'bg-homefix-primary/10' : 'hover:bg-white/50'}`
+          ? `px-4 py-3 rounded-xl text-sm ${isAnyChildActive && !isOpen ? 'bg-homefix-primary/10 text-homefix-primary font-black' : 'text-homefix-primary hover:bg-white hover:shadow-sm'}`
+          : `px-5 py-4 rounded-2xl ${isAnyChildActive && !isOpen ? 'bg-homefix-primary/10' : 'hover:bg-white'}`
           } group`}
       >
         <div className='flex items-center gap-4'>
@@ -108,7 +109,7 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout, setIsOpen })
   };
 
   return (
-    <div className='w-64 bg-homefix-light text-homefix-primary flex flex-col h-full border-r border-blue-100 transition-all duration-500 shadow-sm shrink-0 z-10'>
+    <div className='w-64 bg-slate-50 text-homefix-primary flex flex-col h-full border-r border-[#1E3A8A]/10 transition-all duration-500 shadow-sm shrink-0 z-10'>
       {/* Mobile Close Button */}
       <button
         onClick={() => setIsOpen(false)}
@@ -118,15 +119,18 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout, setIsOpen })
       </button>
 
       {/* User / Profile Section - Clean & Comfortable */}
-      <div className='p-6 border-b border-blue-100 bg-white/40'>
+      <div className='p-6 border-b border-blue-100'>
         <div className='flex items-center gap-4 group cursor-pointer'>
           <div className='w-11 h-11 rounded-xl bg-homefix-primary flex items-center justify-center border-2 border-white shadow-lg group-hover:scale-105 transition-transform duration-500'>
             <UserCircle className='w-6 h-6 text-white' />
           </div>
           <div className='flex-1 min-w-0'>
-            <div className='flex items-center gap-2'>
-              <p className='text-sm font-black text-homefix-primary truncate uppercase tracking-tight'>{userName || 'Admin'}</p>
-              <div className='w-1.5 h-1.5 rounded-full bg-homefix-success animate-pulse'></div>
+            <div className='flex items-center justify-between'>
+              <div className='flex items-center gap-2'>
+                <p className='text-sm font-black text-[#1E3A8A] truncate uppercase tracking-tight'>{userName || 'Admin'}</p>
+                <div className='w-1.5 h-1.5 rounded-full bg-homefix-success animate-pulse'></div>
+              </div>
+
             </div>
             <p className='text-[8px] text-homefix-primary font-bold uppercase tracking-widest mt-0.5'>Super Admin</p>
           </div>
@@ -233,12 +237,13 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout, setIsOpen })
           )}
         </div>
 
-        {/* Provider Management Group */}
+
+        {/* Providers Management Group */}
         <div className='space-y-1.5'>
           <SectionToggle
             isOpen={providersOpen}
             onClick={toggleProviders}
-            label="Provider Management"
+            label="Providers Management"
             icon={UserCheck}
             activeViews={['providers', 'pending-providers', 'provider-details']}
           />
@@ -249,13 +254,14 @@ const Sidebar = ({ currentView, setCurrentView, userName, onLogout, setIsOpen })
             </div>
           )}
         </div>
+
       </nav>
 
       {/* Logout - Smooth & Clear */}
-      <div className='p-5 border-t border-blue-100 bg-white/40 mt-auto'>
+      <div className='p-5 border-t border-blue-100 mt-auto'>
         <button
           onClick={onLogout}
-          className='w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-homefix-primary text-white font-black'
+          className='w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-homefix-primary text-white font-black hover:bg-red-600 transition-all border border-transparent active:scale-95'
         >
           <LogOut className='w-4 h-4' />
           <span className='tracking-widest text-[10px] uppercase'>logout</span>

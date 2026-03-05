@@ -10,6 +10,7 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
     const [showImage, setShowImage] = useState(false);
     const [showGallery, setShowGallery] = useState(false);
     const [showActionMenu, setShowActionMenu] = useState(false);
+    const [viewerImage, setViewerImage] = useState(null);
 
     // Modal states
     const [modalConfig, setModalConfig] = useState({
@@ -134,7 +135,7 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
                                         className="w-full flex items-center gap-3 px-4 py-3 text-[10px] font-black uppercase tracking-widest text-homefix-primary hover:bg-blue-50 transition-colors text-left rounded-xl"
                                     >
                                         <CheckCircle className="w-4 h-4 text-homefix-primary" />
-                                        Accept All
+                                        ACCEPT ALL
                                     </button>
                                     <button
                                         onClick={() => handleActionAll('reject')}
@@ -154,20 +155,14 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
                 {(provider.services || []).map((service, idx) => (
                     <div key={idx} className="bg-white border border-homefix-border rounded-[1.5rem] p-8 shadow-premium space-y-10 group transition-all duration-500 hover:border-homefix-primary/10">
                         {/* Grid structure: 2 Columns, 3 Rows for key details + Description full width */}
-                        <div className='grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6'>
+                        <div className='grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-6'>
                             <TableCol label="Category" value={service.category} />
                             <TableCol label="Sub category" value={service.subcategory} />
-
                             <TableCol label="Services" value={service.name} />
                             <TableCol label="Commission" value={`${service.commission || 10}%`} />
-
                             <TableCol label="Price Type" value={service.priceType} />
                             <TableCol label="Price" value={`$${service.price}`} />
-
-                            {/* Description Full Width below or as part of flow */}
-                            <div className="md:col-span-2 pt-4">
-                                <TableCol label="Description" value={service.description} />
-                            </div>
+                            <TableCol label="Description" value={service.description} />
                         </div>
 
                         {/* Collapsible Visuals */}
@@ -183,8 +178,20 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
                                 </button>
                                 {showImage && (
                                     <div className='mt-6 animate-in slide-in-from-top-4 duration-500'>
-                                        <div className='w-40 h-40 rounded-[2rem] bg-white border-2 border-dashed border-gray-200 flex items-center justify-center shadow-inner'>
-                                            <ImageIcon className='w-10 h-10 text-gray-200' />
+                                        <div
+                                            onClick={() => setViewerImage(service.image || 'default')}
+                                            className='w-44 h-44 rounded-[2.5rem] bg-white border border-gray-100 flex items-center justify-center shadow-premium cursor-pointer hover:border-homefix-primary hover:shadow-xl transition-all overflow-hidden relative group/simg'
+                                        >
+                                            {service.image ? (
+                                                <>
+                                                    <img src={service.image} alt="service" className="w-full h-full object-cover transition-transform duration-700 group-hover/simg:scale-110" />
+                                                    <div className="absolute inset-0 bg-black/5 opacity-0 group-hover/simg:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                                        <ImageIcon className="w-6 h-6 text-white" />
+                                                    </div>
+                                                </>
+                                            ) : (
+                                                <ImageIcon className='w-12 h-12 text-gray-200' />
+                                            )}
                                         </div>
                                     </div>
                                 )}
@@ -201,9 +208,17 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
                                 </button>
                                 {showGallery && (
                                     <div className='mt-6 flex flex-wrap gap-4 animate-in slide-in-from-top-4 duration-500'>
-                                        {[1, 2, 3, 4].map(i => (
-                                            <div key={i} className='w-20 h-20 rounded-2xl bg-white border-2 border-dashed border-gray-200 flex items-center justify-center hover:border-homefix-primary hover:shadow-lg transition-all cursor-pointer group/img'>
-                                                <ImageIcon className='w-6 h-6 text-gray-300 group-hover/img:text-homefix-primary transition-colors' />
+                                        {(service.gallery || [1, 2, 3, 4]).map((img, i) => (
+                                            <div
+                                                key={i}
+                                                onClick={() => setViewerImage(typeof img === 'string' ? img : 'default')}
+                                                className='w-20 h-20 rounded-2xl bg-white border-2 border-dashed border-gray-200 flex items-center justify-center hover:border-homefix-primary hover:shadow-lg transition-all cursor-pointer group/img'
+                                            >
+                                                {typeof img === 'string' ? (
+                                                    <img src={img} alt="gallery" className="w-full h-full object-cover rounded-2xl" />
+                                                ) : (
+                                                    <ImageIcon className='w-6 h-6 text-gray-300 group-hover/img:text-homefix-primary transition-colors' />
+                                                )}
                                             </div>
                                         ))}
                                     </div>
@@ -213,19 +228,27 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
 
                         {/* Actions with Vivid Colors */}
                         <div className='flex justify-end gap-4 pt-6'>
-                            <button
-                                onClick={() => handleServiceAccept(service.id || idx)}
-                                disabled={service.status === 'Approved'}
-                                className='bg-homefix-primary text-white px-12 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-xl shadow-homefix-primary/30 hover:bg-homefix-primary-dark transition-all disabled:opacity-50 active:scale-95 transform hover:-translate-y-1'
-                            >
-                                Accept
-                            </button>
-                            <button
-                                onClick={() => handleServiceReject(service.id || idx)}
-                                className='bg-white text-homefix-alert border-2 border-homefix-alert px-12 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-homefix-alert/10 hover:bg-homefix-alert hover:text-white transition-all active:scale-95 transform hover:-translate-y-1'
-                            >
-                                Reject
-                            </button>
+                            {service.status === 'Approved' ? (
+                                <div className='flex items-center gap-2 bg-green-50 text-green-500 border border-green-100 px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-green-100/50'>
+                                    <CheckCircle className='w-4 h-4' />
+                                    APPROVED
+                                </div>
+                            ) : (
+                                <>
+                                    <button
+                                        onClick={() => handleServiceAccept(service.id || idx)}
+                                        className='bg-[#1E3A8A] text-white px-12 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-xl shadow-[#1E3A8A]/30 hover:bg-[#0B1E4A] transition-all active:scale-95 transform hover:-translate-y-1'
+                                    >
+                                        ACCEPT
+                                    </button>
+                                    <button
+                                        onClick={() => handleServiceReject(service.id || idx)}
+                                        className='bg-white text-homefix-alert border-2 border-homefix-alert px-12 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-homefix-alert/10 hover:bg-homefix-alert hover:text-white transition-all active:scale-95 transform hover:-translate-y-1'
+                                    >
+                                        REJECT
+                                    </button>
+                                </>
+                            )}
                         </div>
                     </div>
                 ))}
@@ -259,13 +282,13 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
                                         : 'bg-homefix-primary text-white hover:bg-homefix-primary-dark shadow-homefix-primary/30'
                                         }`}
                                 >
-                                    {modalConfig.confirmText}
+                                    {modalConfig.confirmText.toUpperCase()}
                                 </button>
                                 <button
                                     onClick={closeModal}
                                     className="flex-1 py-4.5 bg-white text-gray-400 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] border-2 border-gray-100 hover:bg-gray-50 transition-all active:scale-95"
                                 >
-                                    Cancel
+                                    CANCEL
                                 </button>
                             </div>
                         </div>
@@ -283,7 +306,7 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
                         <ChevronLeft className='w-7 h-7 group-hover:-translate-x-1 transition-transform' />
                     </button>
                     <div className='bg-white border border-homefix-border rounded-[1.5rem] px-10 py-3.5 shadow-sm'>
-                        <h1 className='text-sm font-black text-homefix-primary tracking-[0.3em] capitalize'>Provider Details</h1>
+                        <h1 className='text-xl font-black text-homefix-primary italic tracking-tight capitalize'>Provider Details</h1>
                     </div>
                 </div>
             </div>
@@ -294,48 +317,127 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
                     <div className='flex gap-4'>
                         <button
                             onClick={handleProviderAccept}
-                            className='bg-homefix-primary text-white px-14 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-2xl shadow-homefix-primary/40 hover:bg-homefix-primary-dark hover:scale-105 active:scale-95 transition-all transform'
+                            className='bg-[#1E3A8A] text-white px-14 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-2xl shadow-[#1E3A8A]/40 hover:bg-[#0B1E4A] hover:scale-105 active:scale-95 transition-all transform'
                         >
-                            Accept Profile
+                            ACCEPT PROFILE
                         </button>
                         <button
                             onClick={handleProviderReject}
                             className='bg-white text-homefix-alert border-2 border-homefix-alert px-14 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-xl shadow-homefix-alert/10 hover:bg-homefix-alert hover:text-white hover:scale-105 active:scale-95 transition-all transform'
                         >
-                            Reject Profile
+                            REJECT PROFILE
                         </button>
                     </div>
                 </div>
             )}
 
 
-            <div className="mt-6">
-                <div className="bg-white border border-homefix-border rounded-[2rem] p-8 shadow-premium group hover:border-homefix-primary/20 transition-all">
-                    <h3 className="text-xl font-black text-homefix-primary italic tracking-tight border-b-2 border-gray-50 pb-4 mb-8 flex items-center gap-4">
-                        <div className='w-2.5 h-2.5 bg-homefix-primary rounded-full shadow-lg shadow-homefix-primary/40 animate-pulse'></div>
-                        Provider account details
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-8">
-                        <FigmaInfoSide label="Name" value={provider.name} />
-                        <FigmaInfoSide label="Profile Image" value={provider.profileImage ? "Available (Verified)" : "Standard User Icon"} />
+            {/* Redesigned Provider Details Section */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
+                {/* Card 1: Provider Profile */}
+                <div className="bg-white border border-homefix-border rounded-[2.5rem] p-6 shadow-premium flex flex-col items-center">
+                    <div className="w-full flex items-center gap-3 mb-6">
+                        <div className="p-2 bg-blue-50 rounded-lg">
+                            <User className="w-4 h-4 text-homefix-primary" />
+                        </div>
+                        <h3 className="text-[14px] font-black text-homefix-primary tracking-wider uppercase">Provider Profile</h3>
+                    </div>
 
-                        <FigmaInfoSide label="Contact Number" value={provider.contactNumber} />
-                        <FigmaInfoSide label="Joining Date" value={provider.joiningDate} />
+                    <div
+                        className="relative w-36 h-36 mb-4 cursor-pointer group"
+                        onClick={() => setViewerImage(provider.profileImage || 'default')}
+                    >
+                        <div className="absolute inset-0 rounded-full border-8 border-blue-50/50 group-hover:border-blue-100/50 transition-all duration-500"></div>
+                        <div className="w-full h-full rounded-full bg-white border border-blue-100 flex items-center justify-center overflow-hidden shadow-inner">
+                            {provider.profileImage ? (
+                                <img src={provider.profileImage} alt={provider.name} className="w-full h-full object-cover" />
+                            ) : (
+                                <User className="w-16 h-16 text-blue-100" />
+                            )}
+                        </div>
+                        <div className="absolute inset-0 rounded-full bg-black/0 group-hover:bg-black/5 transition-all duration-500 flex items-center justify-center">
+                            <ImageIcon className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-all duration-500" />
+                        </div>
+                    </div>
 
-                        <FigmaInfoSide label="Email Address" value={provider.email} />
-                        <FigmaInfoSide label="Service Area" value={provider.serviceAreas?.join(', ') || 'Metropolitan Cairo'} />
+                    <h2 className="text-[24px] font-black text-homefix-primary mb-6 tracking-tight">{provider.name}</h2>
 
-                        <FigmaInfoSide label="Physical Address" value={provider.address} />
-                        <FigmaInfoSide label="Current Status" value={
-                            <span className={`px-5 py-2 rounded-xl text-[10px] font-black uppercase shadow-sm border-2 ${provider.status === 'Active' ? 'bg-green-50 text-green-700 border-green-200' :
-                                provider.status === 'Rejected' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-yellow-50 text-yellow-700 border-yellow-200'
+                    <div className="w-full space-y-3">
+                        <div className="flex justify-between items-center border-b border-gray-50 pb-2">
+                            <span className="text-[12px] font-black text-homefix-primary uppercase tracking-widest">Email Address</span>
+                            <span className="text-[15px] font-bold text-gray-500 italic">{provider.email}</span>
+                        </div>
+                        <div className="flex justify-between items-center border-b border-gray-50 pb-2">
+                            <span className="text-[12px] font-black text-homefix-primary uppercase tracking-widest">Contact Number</span>
+                            <span className="text-[15px] font-bold text-gray-500 italic">{provider.contactNumber}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Card 2: Additional Info */}
+                <div className="bg-white border border-homefix-border rounded-[2.5rem] p-6 shadow-premium">
+                    <div className="flex items-center gap-3 mb-8">
+                        <div className="p-2 bg-blue-50 rounded-lg">
+                            <Phone className="w-4 h-4 text-homefix-primary" />
+                        </div>
+                        <h3 className="text-[14px] font-black text-homefix-primary tracking-wider uppercase">Additional Info</h3>
+                    </div>
+
+                    <div className="space-y-6">
+                        <div className="flex justify-between items-center border-b border-gray-50 pb-2">
+                            <span className="text-[12px] font-black text-homefix-primary uppercase tracking-widest">Registered On</span>
+                            <span className="text-[15px] font-bold text-gray-400 italic">{provider.joiningDate}</span>
+                        </div>
+                        <div className="flex justify-between items-center border-b border-gray-50 pb-2">
+                            <span className="text-[12px] font-black text-homefix-primary uppercase tracking-widest">City</span>
+                            <span className="text-[15px] font-bold text-gray-400 italic">{provider.serviceAreas?.[0] || 'Cairo'}</span>
+                        </div>
+                        <div className="flex justify-between items-center border-b border-gray-50 pb-2">
+                            <span className="text-[12px] font-black text-homefix-primary uppercase tracking-widest">Address</span>
+                            <span className="text-[15px] font-bold text-gray-400 italic">{provider.address}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                            <span className="text-[12px] font-black text-homefix-primary uppercase tracking-widest">Account Status</span>
+                            <div className={`px-4 py-1.5 rounded-xl text-[11px] font-extrabold uppercase flex items-center gap-2 ${provider.status === 'Pending' ? 'bg-orange-50 text-orange-400 border border-orange-100' :
+                                provider.status === 'Approved' ? 'bg-green-50 text-green-500 border border-green-100' :
+                                    'bg-red-50 text-red-500 border border-red-100'
                                 }`}>
+                                <div className={`w-1.5 h-1.5 rounded-full ${provider.status === 'Pending' ? 'bg-orange-400' :
+                                    provider.status === 'Approved' ? 'bg-green-500' :
+                                        'bg-red-500'
+                                    }`}></div>
                                 {provider.status}
-                            </span>
-                        } />
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+
+            {/* Photo Viewer Modal */}
+            {viewerImage && (
+                <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+                    <div className="absolute inset-0 bg-black/90 backdrop-blur-md animate-in fade-in duration-500" onClick={() => setViewerImage(null)}></div>
+                    <button
+                        onClick={() => setViewerImage(null)}
+                        className="absolute top-6 right-6 p-4 text-white/60 hover:text-white transition-colors z-[120]"
+                    >
+                        <XCircle className="w-10 h-10" />
+                    </button>
+                    <div className="relative max-w-5xl max-h-[95vh] w-full h-full flex items-center justify-center animate-in zoom-in-95 duration-500 z-[120]">
+                        {(viewerImage && viewerImage !== 'default') ? (
+                            <img
+                                src={viewerImage}
+                                alt="viewer"
+                                className="max-w-full max-h-full rounded-3xl object-contain shadow-2xl"
+                            />
+                        ) : (
+                            <div className="w-64 h-64 bg-white/10 rounded-full flex items-center justify-center">
+                                <User className="w-32 h-32 text-white/20" />
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
 
             {renderRequestedServices()}
         </div>
@@ -349,13 +451,41 @@ const FigmaInfoSide = ({ label, value }) => (
     </div>
 );
 
-const TableCol = ({ label, value, className = "" }) => (
-    <div className={`flex items-center justify-between gap-6 ${className} group/col border-b border-gray-50 pb-2`}>
-        <p className='text-[10px] text-homefix-primary font-black capitalize tracking-widest block transition-colors'>{label}</p>
-        <p className='text-[11px] font-bold text-gray-500 leading-tight text-right italic capitalize truncate max-w-[60%]'>
-            {value || '-'}
-        </p>
-    </div>
-);
+const TableCol = ({ label, value, className = "" }) => {
+    const [isExpanded, setIsExpanded] = useState(false);
+    const isDescription = label.toLowerCase() === 'description';
+    const maxLength = 60;
+    const shouldTruncate = isDescription && value && value.length > maxLength;
+
+    return (
+        <div className={`flex flex-col gap-1.5 ${className} group/col border-b border-gray-50 pb-1.5`}>
+            <div className="flex items-center gap-2">
+                <p className='text-[12px] text-homefix-primary font-black capitalize tracking-widest block transition-colors'>{label}:</p>
+                {!isDescription && (
+                    <p className='text-[13px] font-bold text-gray-500 leading-tight italic capitalize truncate'>
+                        {value || '-'}
+                    </p>
+                )}
+            </div>
+            {isDescription && (
+                <div className="w-full">
+                    <p className={`text-[13px] font-bold text-gray-500 leading-relaxed italic capitalize transition-all duration-300 ${isExpanded ? 'whitespace-normal' : 'truncate max-w-full'}`}>
+                        {shouldTruncate && !isExpanded ? `${value.substring(0, maxLength)}...` : value || '-'}
+                    </p>
+                    {shouldTruncate && (
+                        <div className="flex justify-end mt-1">
+                            <button
+                                onClick={() => setIsExpanded(!isExpanded)}
+                                className="text-[10px] font-black text-homefix-primary hover:text-homefix-primary-dark uppercase tracking-widest underline transition-colors"
+                            >
+                                {isExpanded ? 'Show Less' : 'Read More'}
+                            </button>
+                        </div>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+};
 
 export default ProviderDetails;
