@@ -693,17 +693,7 @@ function App() {
   };
 
   const handleRejectProvider = (id) => {
-    // If we reject a provider, all associated services are automatically marked as Rejected
-    const rejectLogic = (list) => list.map(p => {
-      if (p.id === id) {
-        return {
-          ...p,
-          status: 'Rejected',
-          services: (p.services || []).map(s => ({ ...s, status: 'Rejected' }))
-        };
-      }
-      return p;
-    });
+
 
     setPendingProviders(prev => prev.filter(p => p.id !== id));
     // Usually rejected ones go to a "Rejected" list, but for now we just remove from pending

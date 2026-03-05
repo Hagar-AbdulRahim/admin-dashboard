@@ -154,7 +154,7 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
             <div className="space-y-10">
                 {(provider.services || []).map((service, idx) => (
                     <div key={idx} className="bg-white border border-homefix-border rounded-[1.5rem] p-8 shadow-premium space-y-10 group transition-all duration-500 hover:border-homefix-primary/10">
-                        {/* Grid structure: 2 Columns, 3 Rows for key details + Description full width */}
+                        {/* Grid structure: 2 Columns, 2 Rows for key details */}
                         <div className='grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-6'>
                             <TableCol label="Category" value={service.category} />
                             <TableCol label="Sub category" value={service.subcategory} />
@@ -162,7 +162,7 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
                             <TableCol label="Commission" value={`${service.commission || 10}%`} />
                             <TableCol label="Price Type" value={service.priceType} />
                             <TableCol label="Price" value={`$${service.price}`} />
-                            <TableCol label="Description" value={service.description} />
+                            <TableCol label="Description" value={service.description} className='md:col-span-3' />
                         </div>
 
                         {/* Collapsible Visuals */}
@@ -228,12 +228,21 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
 
                         {/* Actions with Vivid Colors */}
                         <div className='flex justify-end gap-4 pt-6'>
-                            {service.status === 'Approved' ? (
-                                <div className='flex items-center gap-2 bg-green-50 text-green-500 border border-green-100 px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-green-100/50'>
-                                    <CheckCircle className='w-4 h-4' />
-                                    APPROVED
+                            {provider.status === 'Active' ? (
+                                // Approved provider → show service status badge only
+                                <div className={`flex items-center gap-2 px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg ${service.status === 'Approved'
+                                    ? 'bg-green-50 text-green-500 border border-green-100 shadow-green-100/50'
+                                    : service.status === 'Rejected'
+                                        ? 'bg-red-50 text-red-500 border border-red-100 shadow-red-100/50'
+                                        : 'bg-yellow-50 text-yellow-600 border border-yellow-200 shadow-yellow-100/50'
+                                    }`}>
+                                    <div className={`w-2 h-2 rounded-full ${service.status === 'Approved' ? 'bg-green-500' :
+                                        service.status === 'Rejected' ? 'bg-red-500' : 'bg-yellow-500'
+                                        }`} />
+                                    {service.status || 'Pending'}
                                 </div>
                             ) : (
+                                // Pending provider → show Accept / Reject action buttons
                                 <>
                                     <button
                                         onClick={() => handleServiceAccept(service.id || idx)}
@@ -375,8 +384,8 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
                 </div>
 
                 {/* Card 2: Additional Info */}
-                <div className="bg-white border border-homefix-border rounded-[2.5rem] p-6 shadow-premium">
-                    <div className="flex items-center gap-3 mb-8">
+                <div className="bg-white border border-homefix-border rounded-[2.5rem] p-6 shadow-premium transition-all duration-700">
+                    <div className="flex items-center gap-3 mb-8 mt-16">
                         <div className="p-2 bg-blue-50 rounded-lg">
                             <Phone className="w-4 h-4 text-homefix-primary" />
                         </div>
@@ -398,15 +407,15 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
                         </div>
                         <div className="flex justify-between items-center">
                             <span className="text-[12px] font-black text-homefix-primary uppercase tracking-widest">Account Status</span>
-                            <div className={`px-4 py-1.5 rounded-xl text-[11px] font-extrabold uppercase flex items-center gap-2 ${provider.status === 'Pending' ? 'bg-orange-50 text-orange-400 border border-orange-100' :
-                                provider.status === 'Approved' ? 'bg-green-50 text-green-500 border border-green-100' :
+                            <div className={`px-4 py-1.5 rounded-xl text-[11px] font-extrabold uppercase flex items-center gap-2 ${provider.status === 'Pending' ? 'bg-yellow-50 text-yellow-600 border border-yellow-200' :
+                                provider.status === 'Active' ? 'bg-green-50 text-green-500 border border-green-100' :
                                     'bg-red-50 text-red-500 border border-red-100'
                                 }`}>
-                                <div className={`w-1.5 h-1.5 rounded-full ${provider.status === 'Pending' ? 'bg-orange-400' :
-                                    provider.status === 'Approved' ? 'bg-green-500' :
+                                <div className={`w-1.5 h-1.5 rounded-full ${provider.status === 'Pending' ? 'bg-yellow-500' :
+                                    provider.status === 'Active' ? 'bg-green-500' :
                                         'bg-red-500'
                                     }`}></div>
-                                {provider.status}
+                                {provider.status === 'Active' ? 'APPROVED' : (provider.status?.toUpperCase() || '')}
                             </div>
                         </div>
                     </div>
@@ -415,8 +424,8 @@ const ProviderDetails = ({ provider, setCurrentView, onApproveProvider, onReject
 
             {/* Photo Viewer Modal */}
             {viewerImage && (
-                <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-black/90 backdrop-blur-md animate-in fade-in duration-500" onClick={() => setViewerImage(null)}></div>
+                <div className="fixed inset-0 z-[110] flex items-center justify-center w-screen h-screen">
+                    <div className="absolute inset-0 bg-black/95 backdrop-blur-xl animate-in fade-in duration-500" onClick={() => setViewerImage(null)}></div>
                     <button
                         onClick={() => setViewerImage(null)}
                         className="absolute top-6 right-6 p-4 text-white/60 hover:text-white transition-colors z-[120]"
@@ -452,38 +461,16 @@ const FigmaInfoSide = ({ label, value }) => (
 );
 
 const TableCol = ({ label, value, className = "" }) => {
-    const [isExpanded, setIsExpanded] = useState(false);
     const isDescription = label.toLowerCase() === 'description';
-    const maxLength = 60;
-    const shouldTruncate = isDescription && value && value.length > maxLength;
 
     return (
         <div className={`flex flex-col gap-1.5 ${className} group/col border-b border-gray-50 pb-1.5`}>
-            <div className="flex items-center gap-2">
-                <p className='text-[12px] text-homefix-primary font-black capitalize tracking-widest block transition-colors'>{label}:</p>
-                {!isDescription && (
-                    <p className='text-[13px] font-bold text-gray-500 leading-tight italic capitalize truncate'>
-                        {value || '-'}
-                    </p>
-                )}
+            <div className={`flex items-start gap-2 ${isDescription ? 'flex-col sm:flex-row sm:items-start' : 'items-center'}`}>
+                <p className='text-[12px] text-homefix-primary font-black capitalize tracking-widest block transition-colors shrink-0'>{label}:</p>
+                <p className={`text-[13px] font-bold text-gray-500 leading-relaxed italic capitalize transition-all duration-300 ${isDescription ? 'whitespace-normal' : 'truncate'}`}>
+                    {value || '-'}
+                </p>
             </div>
-            {isDescription && (
-                <div className="w-full">
-                    <p className={`text-[13px] font-bold text-gray-500 leading-relaxed italic capitalize transition-all duration-300 ${isExpanded ? 'whitespace-normal' : 'truncate max-w-full'}`}>
-                        {shouldTruncate && !isExpanded ? `${value.substring(0, maxLength)}...` : value || '-'}
-                    </p>
-                    {shouldTruncate && (
-                        <div className="flex justify-end mt-1">
-                            <button
-                                onClick={() => setIsExpanded(!isExpanded)}
-                                className="text-[10px] font-black text-homefix-primary hover:text-homefix-primary-dark uppercase tracking-widest underline transition-colors"
-                            >
-                                {isExpanded ? 'Show Less' : 'Read More'}
-                            </button>
-                        </div>
-                    )}
-                </div>
-            )}
         </div>
     );
 };

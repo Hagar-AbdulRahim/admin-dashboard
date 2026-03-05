@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronsUpDown, Search, Trash2, Plus } from 'lucide-react';
 
-const UsersList = ({ users, onDeleteUser, onEditUser, setCurrentView }) => {
+const UsersList = ({ users, onDeleteUser, onEditUser, onToggleStatus, setCurrentView }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [bulkAction, setBulkAction] = useState('');
