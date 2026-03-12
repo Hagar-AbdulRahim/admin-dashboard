@@ -35,49 +35,15 @@ const Login = ({ onLogin }) => {
             return;
         }
 
-        /* 
-        // MOCK BYPASS FOR TESTING - Skip backend if it's the admin address
-        if (email === 'admin@admin.com') {
-            onLogin('Admin');
+        // MOCK LOGIN - Direct bypass
+        console.log('Mock: Login successful for', email);
+        const displayName = email.split('@')[0] || 'Admin';
+
+        // Simulate a small delay for better UX
+        setTimeout(() => {
+            onLogin(displayName.charAt(0).toUpperCase() + displayName.slice(1));
             setLoading(false);
-            return;
-        }
-        */
-
-        try {
-            const response = await fetch(API_URL, {
-                method: 'POST',
-                credentials: 'include',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'ngrok-skip-browser-warning': 'true',
-                },
-                body: JSON.stringify({ email, password }),
-            });
-
-            const data = await response.json();
-
-            if (response.ok) {
-                // Map the display name correctly from the API response
-                const displayName = data.name || data.user?.name || data.user?.firstName || email.split('@')[0] || 'Admin';
-                onLogin(displayName);
-            } else {
-                console.error('Login Error Response:', data);
-                /*
-                // MOCK BYPASS FOR TESTING - If backend is giving 400 but we want to see dashboard
-                if (email === 'admin@admin.com') {
-                    onLogin('Admin');
-                    return;
-                }
-                */
-                setError(data.msg || data.message || 'Login failed. Please check your credentials.');
-            }
-        } catch (err) {
-            console.error('Login Network Error:', err);
-            setError('Unable to connect to the server. Please try again later.');
-        } finally {
-            setLoading(false);
-        }
+        }, 800);
     };
 
     return (

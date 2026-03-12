@@ -18,6 +18,24 @@ import Toast from './components/common/Toast';
 
 const BASE_URL = '/api';
 
+const MOCK_USERS = [
+  { id: 1, firstName: 'Admin', lastName: 'User', email: 'admin@admin.com', address: 'Cairo, Egypt', account_type: 'admin', status: true, contactNumber: '+20 123 456 789', description: 'System Administrator' },
+  { id: 2, firstName: 'Provider', lastName: 'One', email: 'provider@petra.com', address: 'Giza, Egypt', account_type: 'provider', status: true, contactNumber: '+20 987 654 321', description: 'Professional Service Provider' },
+  { id: 3, firstName: 'John', lastName: 'Doe', email: 'john.doe@example.com', address: 'Maadi, Cairo', account_type: 'user', status: true, contactNumber: '+20 111 222 333', description: 'Regular Customer' },
+];
+
+const MOCK_CATEGORIES = [
+  { id: 1, name: 'Cleaning', color: '#1E3A8A', status: 'active', image: 'https://images.unsplash.com/photo-1581578731548-c64695ce6958?w=800&q=100', description: 'Residential and commercial cleaning services.' },
+  { id: 2, name: 'Maintenance', color: '#10B981', status: 'active', image: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=800&q=100', description: 'Electrical, plumbing and general repair.' },
+  { id: 3, name: 'AC Services', color: '#EF4444', status: 'active', image: 'https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=800&q=100', description: 'Installation and maintenance for air conditioners.' },
+];
+
+const MOCK_SUBCATEGORIES = [
+  { id: 1, categoryId: 1, name: 'Residential Cleaning', status: true, description: 'Deep cleaning for homes and apartments.' },
+  { id: 2, categoryId: 2, name: 'Plumbing', status: true, description: 'Fixing leaks and pipe maintenance.' },
+  { id: 3, categoryId: 3, name: 'Split AC Repair', status: true, description: 'Repair services for split air conditioners.' },
+];
+
 
 // Centralized fetch helper — automatically handles 401 by calling onUnauthorized
 const apiFetch = async (url, options = {}, onUnauthorized) => {
@@ -51,9 +69,9 @@ function App() {
   const [editingService, setEditingService] = useState(null);
   const [selectedProvider, setSelectedProvider] = useState(null);
 
-  const [users, setUsers] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [subcategories, setSubcategories] = useState([]);
+  const [users, setUsers] = useState(MOCK_USERS);
+  const [categories, setCategories] = useState(MOCK_CATEGORIES);
+  const [subcategories, setSubcategories] = useState(MOCK_SUBCATEGORIES);
   const [services, setServices] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [toast, setToast] = useState(null);
@@ -249,141 +267,30 @@ function App() {
   // ------------------------------------------------------------------
   useEffect(() => {
     const savedUser = localStorage.getItem('currentUser');
-    if (savedUser) setCurrentUser(savedUser); // restore name optimistically
-
-    const checkAuth = async () => {
-      try {
-        const response = await apiFetch(`${BASE_URL}/auth/check`);
-        if (response && response.ok) {
-          const data = await response.json();
-          if (data.id || data.user_id) {
-            const name = data.email || savedUser || 'Admin';
-            setCurrentUser(name);
-            localStorage.setItem('currentUser', name);
-            setIsAuthenticated(true);
-          } else {
-            // Server replied 200 but body doesn't look authenticated
-            handleUnauthorized();
-          }
-        } else {
-          // 401 or other error — not logged in
-          setIsAuthenticated(false);
-          localStorage.removeItem('currentUser');
-        }
-      } catch (error) {
-        // Network error — don't log the user out, keep whatever state we have
-        console.error('Auth check failed (network):', error);
-        // If we had a saved user, keep them logged in optimistically;
-        // the next real API call will catch a 401 if the session is truly gone.
-        if (savedUser) {
-          setIsAuthenticated(true);
-        }
-      } finally {
-        setIsAuthChecking(false);
-      }
-    };
-
-    checkAuth();
+    if (savedUser) {
+      setCurrentUser(savedUser);
+      setIsAuthenticated(true);
+    }
+    setIsAuthChecking(false);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ------------------------------------------------------------------
   // Data fetchers
   // ------------------------------------------------------------------
   const fetchUsers = useCallback(async () => {
-    try {
-      const response = await apiFetch(`${BASE_URL}/user/`, {}, handleUnauthorized);
-      if (!response) return;
-
-      const contentType = response.headers.get("content-type");
-      if (!response.ok) {
-        let errData = {};
-        if (contentType && contentType.includes("application/json")) {
-          errData = await response.json().catch(() => ({}));
-        }
-        console.error('Fetch Users Failed:', response.status, errData);
-        showToast(`Failed to fetch users (${response.status})`, 'error');
-        return;
-      }
-
-      if (contentType && contentType.includes("application/json")) {
-        const json = await response.json();
-        const data = Array.isArray(json) ? json : (json.data && Array.isArray(json.data) ? json.data : []);
-        console.log('Fetched Users:', data);
-
-        const mappedUsers = data.map(u => {
-          if (!u) return null;
-          // Robust name extraction
-          let firstName = u.firstName || u.first_name || '';
-          let lastName = u.lastName || u.last_name || '';
-          if (!firstName && !lastName && u.name) {
-            const parts = u.name.split(' ');
-            firstName = parts[0] || '';
-            lastName = parts.slice(1).join(' ') || '';
-          }
-
-          return {
-            id: u.id || u.user_id || u._id,
-            firstName,
-            lastName,
-            email: u.email || '',
-            address: u.address || '',
-            account_type: u.role || u.account_type || 'user',
-            status: u.status !== undefined ? u.status : (u.isActive !== undefined ? u.isActive : true),
-            contactNumber: u.contactNumber || u.contact_number || '',
-            description: u.description || '',
-          };
-        }).filter(Boolean);
-        setUsers(mappedUsers);
-      }
-    } catch (error) {
-      console.error('Error fetching users:', error);
-    }
-  }, [handleUnauthorized]);
+    // Already initialized with mock data
+    console.log('Mock: fetchUsers called');
+  }, []);
 
   const fetchCategories = useCallback(async () => {
-    try {
-      const response = await apiFetch(`${BASE_URL}/category`, {}, handleUnauthorized);
-      if (!response) return;
-
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        console.error('Fetch Categories Failed (500 Diagnostics):', response.status, errData);
-        return;
-      }
-      const data = await response.json();
-      if (data.data && Array.isArray(data.data)) {
-        setCategories(data.data.map(c => ({
-          id: c.category_id,
-          name: c.name,
-          color: c.color || '#1E3A8A',
-          status: c.status,
-          image: c.image || '',
-          description: c.description || '',
-        })));
-      }
-    } catch (error) {
-      console.error('Error fetching categories:', error);
-    }
-  }, [handleUnauthorized]);
+    // Already initialized with mock data
+    console.log('Mock: fetchCategories called');
+  }, []);
 
   const fetchSubcategories = useCallback(async () => {
-    try {
-      const response = await apiFetch(`${BASE_URL}/subcategory`, {}, handleUnauthorized);
-      if (!response || !response.ok) return;
-      const data = await response.json();
-      if (data.data && Array.isArray(data.data)) {
-        setSubcategories(data.data.map(s => ({
-          id: s.sub_category_id,
-          categoryId: s.category_id,
-          name: s.name,
-          status: s.status === 'active',
-          description: s.description || '',
-        })));
-      }
-    } catch (error) {
-      console.error('Error fetching subcategories:', error);
-    }
-  }, [handleUnauthorized]);
+    // Already initialized with mock data
+    console.log('Mock: fetchSubcategories called');
+  }, []);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -396,187 +303,46 @@ function App() {
   // ------------------------------------------------------------------
   // User handlers
   // ------------------------------------------------------------------
-  const handleAddUser = async (newUser) => {
-    try {
-      const response = await apiFetch(`${BASE_URL}/user/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          firstname: newUser.firstName,
-          lastname: newUser.lastName,
-          email: newUser.email,
-          password: newUser.password,
-          account_type: newUser.account_type,
-          address: newUser.address,
-          contact_number: newUser.contactNumber,
-          description: newUser.description,
-          cityOrCities: ['Cairo'],
-        }),
-      }, handleUnauthorized);
-
-      if (!response) return;
-
-      const contentType = response.headers.get("content-type");
-      let data = {};
-      if (contentType && contentType.includes("application/json")) {
-        data = await response.json().catch(() => ({}));
-      }
-
-      if (response.ok) {
-        await fetchUsers();
-        setCurrentView('users');
-        showToast('User added successfully');
-      } else {
-        showToast(data.msg || data.message || `Failed to add user (${response.status})`, 'error');
-      }
-    } catch (error) {
-      console.error('Error adding user:', error);
-      showToast('Network error while adding user', 'error');
-    }
+  const handleAddUser = (newUser) => {
+    const id = Date.now();
+    setUsers(prev => [...prev, { ...newUser, id }]);
+    setCurrentView('users');
+    showToast('User added successfully (Mock)');
   };
 
-  const handleEditUser = async (updatedUser) => {
-    try {
-      console.log(updatedUser)
-      const payload = {
-        name: `${updatedUser.firstName} ${updatedUser.lastName}`.trim(),
-        email: updatedUser.email,
-        account_type: updatedUser.account_type,
-        address: updatedUser.address,
-        status: updatedUser.status,
-        contact_number: updatedUser.contactNumber,
-        description: updatedUser.description
-      };
-
-      if (updatedUser.password && updatedUser.password.trim() !== '') {
-        payload.password = updatedUser.password;
-      }
-
-      const response = await apiFetch(`${BASE_URL}/user/${updatedUser.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      }, handleUnauthorized);
-
-      if (!response) return;
-      if (response.ok) {
-        setUsers(prev => prev.map(u => u.id === updatedUser.id ? { ...u, ...updatedUser } : u));
-        setEditingUser(null);
-        setCurrentView('users');
-        showToast('User updated successfully');
-      } else {
-        const data = await response.json();
-        showToast(data.msg || 'Failed to update user', 'error');
-      }
-    } catch (error) {
-      console.error('Error updating user:', error);
-      showToast('Network error while updating user', 'error');
-    }
+  const handleEditUser = (updatedUser) => {
+    setUsers(prev => prev.map(u => u.id === updatedUser.id ? { ...u, ...updatedUser } : u));
+    setEditingUser(null);
+    setCurrentView('users');
+    showToast('User updated successfully (Mock)');
   };
 
-  const handleToggleUserStatus = async (id) => {
-    try {
-      const user = users.find(u => u.id === id);
-      if (!user) return;
-      const newStatus = !user.status;
-
-      const response = await apiFetch(`${BASE_URL}/user/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus }),
-      }, handleUnauthorized);
-
-      if (response && response.ok) {
-        setUsers(prev => prev.map(u => u.id === id ? { ...u, status: newStatus } : u));
-        showToast('User status updated');
-      } else {
-        showToast('Failed to update user status', 'error');
-      }
-    } catch (error) {
-      console.error('Error toggling user status:', error);
-      showToast('Network error while updating status', 'error');
-    }
+  const handleToggleUserStatus = (id) => {
+    setUsers(prev => prev.map(u => u.id === id ? { ...u, status: !u.status } : u));
+    showToast('User status updated (Mock)');
   };
 
-  const handleDeleteUser = async (id) => {
-    try {
-      const response = await apiFetch(`${BASE_URL}/user/${id}`, {
-        method: 'DELETE',
-      }, handleUnauthorized);
-
-      if (response && response.ok) {
-        setUsers(prev => prev.filter(u => u.id !== id));
-        showToast('User deleted successfully');
-      } else {
-        showToast('Failed to delete user', 'error');
-      }
-    } catch (error) {
-      console.error('Error deleting user:', error);
-      showToast('Network error while deleting user', 'error');
-    }
+  const handleDeleteUser = (id) => {
+    setUsers(prev => prev.filter(u => u.id !== id));
+    showToast('User deleted successfully (Mock)');
   };
 
   // ------------------------------------------------------------------
   // Category handlers
   // ------------------------------------------------------------------
-  const handleAddCategory = async (newCat) => {
-    try {
-      const response = await apiFetch(`${BASE_URL}/category`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: newCat.name,
-          color: newCat.color || '#1E3A8A',
-          status: newCat.status ? 'active' : 'in_active',
-          image: newCat.image || '',
-          description: newCat.description || '',
-        }),
-      }, handleUnauthorized);
-
-      if (!response) return;
-      const data = await response.json();
-      if (response.ok) {
-        await fetchCategories();
-        setCurrentView('categories');
-        showToast('Category added successfully');
-      } else {
-        showToast(data.msg || 'Failed to add category', 'error');
-      }
-    } catch (error) {
-      console.error('Error adding category:', error);
-      showToast('Network error while adding category', 'error');
-    }
+  const handleAddCategory = (newCat) => {
+    const id = Date.now();
+    setCategories(prev => [...prev, { ...newCat, id, status: newCat.status ? 'active' : 'in_active' }]);
+    setCurrentView('categories');
+    showToast('Category added successfully (Mock)');
   };
 
   // FIX: was never defined — caused crash when editing a category
-  const handleEditCategory = async (updatedCat) => {
-    try {
-      const response = await apiFetch(`${BASE_URL}/category/${updatedCat.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: updatedCat.name,
-          color: updatedCat.color || '#1E3A8A',
-          status: updatedCat.status ? 'active' : 'in_active',
-          image: updatedCat.image || '',
-          description: updatedCat.description || '',
-        }),
-      }, handleUnauthorized);
-
-      if (!response) return;
-      if (response.ok) {
-        await fetchCategories();
-        setEditingCategory(null);
-        setCurrentView('categories');
-        showToast('Category updated successfully');
-      } else {
-        const data = await response.json();
-        showToast(data.msg || 'Failed to update category', 'error');
-      }
-    } catch (error) {
-      console.error('Error updating category:', error);
-      showToast('Network error while updating category', 'error');
-    }
+  const handleEditCategory = (updatedCat) => {
+    setCategories(prev => prev.map(c => c.id === updatedCat.id ? { ...c, ...updatedCat, status: updatedCat.status ? 'active' : 'in_active' } : c));
+    setEditingCategory(null);
+    setCurrentView('categories');
+    showToast('Category updated successfully (Mock)');
   };
 
   const handleDeleteCategory = (id) => {
@@ -584,45 +350,14 @@ function App() {
     showToast('Category deleted successfully');
   };
 
-  const handleToggleCategoryStatus = async (category) => {
-    try {
-      const newStatus = category.status === "active" ? "in_active" : "active";
-
-      const response = await apiFetch(
-        `${BASE_URL}/category/${category.id}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: category.name,
-            color: category.color,
-            status: newStatus,
-            image: category.image,
-            description: category.description
-          }),
-        },
-        handleUnauthorized
-      );
-
-      if (!response) return;
-
-      if (response.ok) {
-        setCategories(prev =>
-          prev.map(c =>
-            c.id === category.id ? { ...c, status: newStatus } : c
-          )
-        );
-
-        showToast("Category status updated");
-      } else {
-        const data = await response.json();
-        showToast(data.msg || "Failed to update category", "error");
-      }
-
-    } catch (error) {
-      console.error("Error toggling category status:", error);
-      showToast("Network error while updating category", "error");
-    }
+  const handleToggleCategoryStatus = (category) => {
+    const newStatus = category.status === "active" ? "in_active" : "active";
+    setCategories(prev =>
+      prev.map(c =>
+        c.id === category.id ? { ...c, status: newStatus } : c
+      )
+    );
+    showToast("Category status updated (Mock)");
   };
 
   // ------------------------------------------------------------------
